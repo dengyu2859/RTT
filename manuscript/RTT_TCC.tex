@@ -1034,7 +1034,7 @@ These results demonstrate that RTT remains effective under conventional explicit
 In the above experiments, we perform response-score computation and natural-trigger sample selection on all datasets.
 To provide a more intuitive analysis of the impact of local response region positions on RTT, we use the GTSRB image dataset as a representative visualization example and divide each image into 9 regions, as shown in Fig.~\ref{Position_Size}(a).
 We then compute response scores within different local regions and construct natural-trigger samples accordingly, so as to compare the effect of different response region positions on attack performance.
-The numbers in the figure denote the average ASR over all client models for each region.
+\hltwo{The numbers in the figure denote the average ASR over benign client models for each region.}
 It can be observed that edge regions achieve higher ASR, especially the four corner regions.
 This is because edge and corner regions usually contain less information and exhibit more distinguishable local patterns, making them more suitable for constructing stable natural-trigger samples.
 In contrast, the central region yields relatively lower ASR, since the center of an image typically contains richer semantic information and more complex details, which reduce the distinguishability of response scores.

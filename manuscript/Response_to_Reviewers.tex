@@ -177,7 +177,7 @@ We wish you a happy and prosperous New Year!
 
 \reviewcomment{Eq. 4 targets benign clients, but Table IV averages over all clients. Please report benign-only results.}
 
-\authorresponse{\manualindent Thank you for pointing out this discrepancy. We apologize for the inaccurate wording in the original caption. Our original analysis included only benign clients in the ACC and ASR averages and excluded malicious clients. We have corrected the caption and clarified the averaging procedure under “Evaluation Metrics.” We also illustrate both metrics for each client under Client-Level Attack Performance. The reported values remain unchanged.}
+\authorresponse{\manualindent Thank you for pointing out this discrepancy. We apologize for the inaccurate wording in the original caption. Our original analysis included only benign clients in the ACC and ASR averages and excluded malicious clients. We have corrected the caption and clarified the averaging procedure under “Evaluation Metrics.” We also illustrate both metrics for each client under Client-Level Attack Performance. On reviewing the manuscript, we found one other instance of the same wording error in the description of Fig.~7(a). We inadvertently wrote “all client models” and have corrected it to “benign client models.” The reported values remain unchanged.}
 
 \revisedtext{Section~V-A, “Evaluation Metrics” (p.~8)}
 {We compute the mean ACC and ASR over benign clients only, excluding malicious clients.
@@ -185,6 +185,9 @@ We also illustrate both metrics for each client under Client-Level Attack Perfor
 
 \revisedtext{Caption of Table~IV (p.~10)}
 {Comparison of RTT with baselines. Each cell reports ASR/ACC (\%), averaged over benign clients only and across five independent runs with different random seeds. The best ASR values are highlighted in bold.}
+
+\revisedtext{Section~V-B, “Response Region Position” (p.~12)}
+{The numbers in the figure denote the average ASR over benign client models for each region.}
 
 \reviewcomment{Please state how $\mathcal{D}_d$ is constructed (source, size, overlap), what $\phi(\cdot)$ is for each modality, the number of runs behind Table~IV, and whether Eq.~14 uses the KD temperature.}
 
