@@ -142,7 +142,7 @@ In the marked version, revisions made in response to \hyperlink{reviewer:2}{Revi
 We believe these revisions have improved the clarity and technical quality of the manuscript.
 We appreciate the opportunity to submit this revised version for further consideration.
 
-We wish you all a happy and prosperous New Year!
+We wish you all the best in the year ahead!
 
 \vspace{3em}
 Sincerely,\\
@@ -162,13 +162,15 @@ The Authors
 \end{tcolorbox}
 
 
-\textbf{\color{replyblue}Response:} We sincerely thank you for your careful consideration of our manuscript and for the opportunity to further revise it.
+\textbf{\color{replyblue}Response:} 
+
+\manualindent We sincerely thank you for your careful consideration of our manuscript and for the opportunity to further revise it.
 We appreciate your positive assessment of our previous revisions.
 We have carefully addressed the remaining concerns raised by the reviewers and revised the manuscript accordingly.
+\textbf{As requested, we have included the authors' affiliations and brief biographies in the revised manuscript. We have also provided the authors' email addresses and funding information.}
 Detailed point-by-point responses are provided below, describing the revisions made and indicating their locations in the revised manuscript.
-For ease of reference, all changes are highlighted in the marked version.
 
-We wish you a happy and prosperous New Year!
+We wish you all the best in the year ahead!
 
 \clearpage
 
@@ -177,7 +179,19 @@ We wish you a happy and prosperous New Year!
 
 \reviewcomment{Eq. 4 targets benign clients, but Table IV averages over all clients. Please report benign-only results.}
 
-\authorresponse{\manualindent Thank you for pointing out this discrepancy. We apologize for the inaccurate wording in the original caption. Our original analysis included only benign clients in the ACC and ASR averages and excluded malicious clients. We have corrected the caption and clarified the averaging procedure under “Evaluation Metrics.” We also illustrate both metrics for each client under Client-Level Attack Performance. On reviewing the manuscript, we found one other instance of the same wording error in the description of Fig.~7(a). We inadvertently wrote “all client models” and have corrected it to “benign client models.” The reported values remain unchanged.}
+\authorresponse{\manualindent We sincerely thank you for your careful review of our manuscript and for your valuable feedback.
+Your comment helped us ensure that our description of the evaluation procedure is consistent with the problem formulation in Eq.~(4).
+It also helped us present our experiments more clearly and rigorously, improving the overall quality of the manuscript.
+
+\manualindent After carefully checking our original analysis, we confirmed that we computed the mean ACC and ASR in Table~IV over benign clients only, excluding malicious clients.
+The phrase “all clients” in the original caption of Table~IV was a wording error.
+We sincerely apologize for the confusion caused by this imprecise wording.
+To remove any ambiguity, we have corrected the caption of Table~IV and clarified which clients were included in the ACC and ASR averages under “Evaluation Metrics.”
+The original manuscript already presented ACC and ASR for each client under “Client-Level Attack Performance,” distinguishing between benign and malicious clients.
+
+\manualindent A careful review of the entire manuscript revealed one other instance of the same error in the description of Fig.~7(a), where we inadvertently wrote “all client models” instead of “benign client models.”
+We have corrected this passage as well.
+These revisions are limited to the wording, and all reported experimental values remain unchanged.}
 
 \revisedtext{Section~V-A, “Evaluation Metrics” (p.~8)}
 {We compute the mean ACC and ASR over benign clients only, excluding malicious clients.
@@ -191,17 +205,33 @@ We also illustrate both metrics for each client under Client-Level Attack Perfor
 
 \reviewcomment{Please state how $\mathcal{D}_d$ is constructed (source, size, overlap), what $\phi(\cdot)$ is for each modality, the number of runs behind Table~IV, and whether Eq.~14 uses the KD temperature.}
 
-\authorresponse{\manualindent Thank you for your helpful suggestions on improving reproducibility and clarity. We have clarified all four implementation details in the revised manuscript as follows:
+\authorresponse{\manualindent We sincerely thank you for your careful review and for these valuable suggestions.
+Your feedback has helped us make the experimental setup and methodological details more transparent and reproducible, eliminating potential ambiguities across modalities and evaluation settings.
+These clarifications have strengthened the technical completeness and readability of our manuscript.
+
+\manualindent In response to your comment, we have clarified all four implementation details in the revised manuscript as follows:
 \begin{itemize}
-    \item \textbf{Construction of $\mathcal{D}_d$ (source, size, overlap):} In the main experiments, the server's public distillation dataset $\mathcal{D}_d$ is constructed by sampling 10\% of the training samples from each class, while the remaining 90\% is partitioned among the 20 clients for local training via a Dirichlet distribution ($\alpha = 0.5$). Accordingly, $\mathcal{D}_d$ is completely disjoint from both the clients' private training sets and the test set, with no sample overlap.
-    \item \textbf{Definition of $\phi(\cdot)$ for each modality:} $\phi(\cdot)$ is a deterministic cropping and flattening operator applied directly to each sample's preprocessed input tensor. Specifically, it crops a $16 \times 16$ patch from the bottom-right corner and flattens it into a 1D vector for image data; extracts the values in the last three feature columns for tabular data; extracts the first 10 elements of the token sequence for text data; and crops a $5 \times 5$ region from the bottom-right corner of the spectrogram and flattens it into a 1D vector for speech commands.
-    \item \textbf{Number of runs behind Table~IV:} Each entry in Table~IV is averaged over benign clients only and across five independent runs with different random seeds.
-    \item \textbf{KD temperature in Eq.~(14):} We do not use the KD temperature in Eq.~(14), which only computes the average predicted probability of the backdoor target class.
+    \item \textbf{Construction of $\mathcal{D}_d$ (source, size, overlap):} We have added a description of how we construct $\mathcal{D}_d$ under “KD-FL Settings” in Section~V-A (p.~7).
+    In the main experiments, we sample 10\% of the training examples from each class to construct the server's public distillation set $\mathcal{D}_d$.
+    We partition the remaining 90\% among the 20 clients for local training using a Dirichlet distribution ($\alpha = 0.5$).
+    $\mathcal{D}_d$ shares no samples with the clients' private training sets or the test set.
+    \item \textbf{Definition of $\phi(\cdot)$ for each modality:} We apologize for any confusion caused by our incomplete description of $\phi(\cdot)$ in the original manuscript.
+    Our wording may have suggested that $\phi(\cdot)$ involves an additional feature extraction model or a complex mapping.
+    In fact, $\phi(\cdot)$ simply extracts a predefined local region from each sample's preprocessed input tensor and flattens it into a one-dimensional vector, without introducing any learnable parameters.
+    We have clarified this operation in Section~IV-A, “Trigger Reconstruction” (p.~4), and described its implementation for each modality under “Attack Settings” in Section~V-A (p.~8).
+    Specifically, for images, $\phi(\cdot)$ crops a $16 \times 16$ patch from the bottom-right corner of the input image and flattens it into a one-dimensional vector.
+    For tabular data, it extracts the values in the last three feature columns.
+    For text data, it extracts the first 10 elements of the token sequence.
+    For speech commands, it crops a $5 \times 5$ region from the bottom-right corner of the spectrogram and flattens it into a one-dimensional vector.
+    \item \textbf{Number of runs behind Table~IV:} In the revised caption of Table~IV (p.~10), we clarify that we conducted five independent runs, each with a different random seed.
+    \item \textbf{KD temperature in Eq.~(14):} We have clarified this point immediately after Eq.~(14) in Section~IV-B, “Backdoor Target Reconstruction” (p.~6).
+    Equation~(14) uses the standard softmax without temperature scaling because it only computes the average predicted probability of the backdoor target class.
 \end{itemize}}
 
 \revisedtext{Section~IV-A, “Trigger Reconstruction” (p.~4)}
 {For each sample $\mathbf{x}_j$, we extract a representation vector from its preprocessed input tensor using $\phi(\cdot)$, which crops the predefined local response region and flattens it into a one-dimensional vector.}
 
+\newpage
 \revisedtext{Section~IV-B, “Backdoor Target Reconstruction” (p.~6)}
 {Note that Eq.~(14) uses the standard softmax without temperature scaling to compute the average predicted probability of the backdoor target class. The distillation temperature is applied only when computing the knowledge distillation loss.}
 
@@ -220,9 +250,21 @@ For speech commands, $\phi(\cdot)$ crops a $5 \times 5$ region from the bottom-r
 
 \reviewcomment{The natural trigger is already present in a sizable share of ordinary inputs, so the attacker does not control when the backdoor activates. The effect is closer to targeted misclassification of a subpopulation. Please discuss this, and state whether natural-trigger or explicit-trigger activation is the primary objective.}
 
-\authorresponse{\manualindent Thank you for highlighting this distinction. Our primary objective is to study natural-trigger activation. We evaluate explicit-trigger activation only as a supplementary experiment. We agree that the attacker cannot fully control the timing of natural-trigger activation because ordinary inputs may already satisfy the trigger condition. The resulting behavior can therefore resemble targeted misclassification of a subpopulation. We have added Section~V-C to discuss this limitation and clarify the role of each experiment.}
+\authorresponse{\manualindent We sincerely thank you for your insightful comment and for highlighting this important distinction.
+Your feedback helped us describe the scope and limitations of natural-trigger activation more objectively and clarify the respective roles of the natural-trigger and explicit-trigger evaluations.
+These additions have broadened and deepened our analysis, improving the overall quality of the manuscript.
 
-\revisedtext{Section~V-C, “Discussion and Limitations” (p.~13)}
+\manualindent We agree that the attacker cannot fully control when the backdoor activates because a substantial proportion of ordinary inputs already satisfy the natural-trigger condition.
+As a result, the backdoor may activate unintentionally.
+This behavior can resemble targeted misclassification of a subpopulation.
+
+\manualindent In response to your comment, we have added Section~V-C, “Discussion and Limitations” (pp.~13--14), to address these issues.
+We first clarify that our primary objective is to study backdoor activation under natural-trigger conditions and that the explicit-trigger evaluation is supplementary.
+We then discuss the limited control over activation timing, the resemblance to targeted misclassification of a subpopulation, and the trade-off between leaving test inputs unmodified and controlling when the backdoor activates.
+The explicit-trigger results reported in the original manuscript show that the attacker retains some control over when the backdoor activates in RTT.
+Together, these findings highlight a potential backdoor risk associated with logits-based knowledge transfer in KD-FL.}
+
+\revisedtext{Section~V-C, “Discussion and Limitations” (pp.~13--14)}
 {Our primary objective is to study backdoor activation under natural-trigger conditions. We also evaluate explicit-trigger activation in a supplementary experiment.
 Because a substantial proportion of ordinary inputs naturally satisfy the trigger condition, the attacker cannot fully control when the backdoor activates, and unintended activation may occur.
 The resulting behavior resembles targeted misclassification of a subpopulation.
@@ -237,7 +279,7 @@ Together, these findings highlight a potential backdoor risk associated with log
 
 \reviewcomment{This paper has been improved based on all the comments. Current form is acceptable.}
 
-\authorresponse{We sincerely thank you for your positive assessment and recognition of our work. We wish you a happy and prosperous New Year.}
+\authorresponse{\manualindent We sincerely thank you for your positive assessment and recognition of our work.}
 
 
 
@@ -247,6 +289,6 @@ Together, these findings highlight a potential backdoor risk associated with log
 % ILLUSTRATIVE EXAMPLE ONLY -- replace with the actual review text.
 \reviewcomment{The authors have addressed my previous comments and I would recommend to accept the current version.}
 
-\authorresponse{We sincerely thank you for your positive assessment and recognition of our work. We wish you a happy and prosperous New Year.}
+\authorresponse{\manualindent We sincerely thank you for your positive assessment and recognition of our work.}
 
 \end{document}
