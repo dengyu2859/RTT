@@ -206,9 +206,7 @@ We also illustrate both metrics for each client under Client-Level Attack Perfor
 {Note that Eq.~(14) uses the standard softmax without temperature scaling to compute the average predicted probability of the backdoor target class. The distillation temperature is applied only when computing the knowledge distillation loss.}
 
 \revisedtext{Section~V-A, “KD-FL Settings” (p.~7)}
-{In the main experiments, the server's public distillation set $\mathcal{D}_d$ contains 10\% of each class's training samples and is disjoint from the private training and test sets. For logits aggregation, all clients compute logits on the public distillation dataset with a fixed sample order. The server aggregates the uploaded logits in a sample-aligned manner.
-
-We partition the remaining 90\% among 20 clients for local training using a Dirichlet distribution with $\alpha = 0.5$, \ldots}
+{The server's public distillation set $\mathcal{D}_d$ is constructed by sampling 10\% of the training examples from each class. We distribute the remaining 90\% among all clients in a Non-IID manner. $\mathcal{D}_d$ shares no samples with the clients' private training sets or the test set.}
 
 \revisedtext{Section~V-A, “Attack Settings” (p.~8)}
 {The representation extraction function $\phi(\cdot)$ operates as follows for each modality.

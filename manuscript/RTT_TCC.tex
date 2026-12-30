@@ -50,6 +50,10 @@
 \newcommand{\cmark}{\ding{51}}
 \newcommand{\xmark}{\ding{55}}
 \newcommand{\asr}[2]{$\text{#1} \pm \text{#2}$}
+% Allow a line break between any two email characters without adding a hyphen.
+\ExplSyntaxOn
+\NewDocumentCommand{\authoremail}{m}{\tl_map_inline:nn {#1} {##1\allowbreak}}
+\ExplSyntaxOff
 \hyphenation{op-tical net-works semi-conduc-tor IEEE-Xplore}
 % updated with editorial comments 8/9/2021
 
@@ -58,11 +62,13 @@
 
 \title{Reconnecting Trigger–Target: Awaken Backdoor Attacks in Knowledge-Distillation-Based \\ Federated Learning}
 
-\author{Anonymous Authors\vspace{2.0em}}
+\author{Yu~Deng, Zihao~Yang, Songlei~Wang, Yuling~Mu, and Lin~Wang,~\IEEEmembership{Member,~IEEE}%
+\thanks{This work was supported by the National Natural Science Foundation of China (NSFC) under Grant No. 62472369 and the Key Project of Hebei Provincial University Joint Fund under Grant No. F2026203114.}%
+\thanks{The authors are with the School of Artificial Intelligence (School of Software), Yanshan University, Qinhuangdao 066004, China, and the Hebei Key Laboratory of Software Engineering, Yanshan University, Qinhuangdao 066004, China (e-mail: \authoremail{dengyu2859@gmail.com}, \authoremail{ziaofromysu@gmail.com}, \authoremail{wsll@stumail.ysu.edu.cn}, \authoremail{muyuling007@stumail.ysu.edu.cn}, \authoremail{wangllinn@gmail.com}). \textit{(Corresponding author: Lin Wang.)}}}
 
 % The paper headers
-\markboth{Journal of \LaTeX\ Class Files,~Vol.~14, No.~8, August~2021}%
-{Shell \MakeLowercase{\textit{et al.}}: A Sample Article Using IEEEtran.cls for IEEE Journals}
+\markboth{IEEE Transactions on Cloud Computing}%
+{Deng \MakeLowercase{\textit{et al.}}: Reconnecting Trigger--Target}
 
 % \IEEEpubid{0000--0000/00\$00.00~\copyright~2021 IEEE}
 % Remember, if you use this you must call \IEEEpubidadjcol in the second
@@ -105,18 +111,20 @@ Unlike heterogeneous FL methods that rely on partial parameter sharing or partia
 However, since KD-FL changes the knowledge carrier from model parameters to logits, the parameter-dependent propagation mechanism of conventional FL backdoor attacks is disrupted.
 
 \begin{table}[t]
-\centering\caption{Performance of FL Backdoor Attacks under KD-FL on the CIFAR-10 Dataset.}
-\renewcommand\arraystretch{1.2}      
+\centering
+\caption{Performance of FL Backdoor Attacks under KD-FL on the CIFAR-10 Dataset.}
+\renewcommand\arraystretch{1.1}
 \setlength{\tabcolsep}{2.5pt}
-\begin{tabular}{>{\centering\arraybackslash}p{1.0cm}
-                >{\centering\arraybackslash}p{1.4cm}
-                >{\centering\arraybackslash}p{1.4cm}
-                >{\centering\arraybackslash}p{1.4cm}
-                >{\centering\arraybackslash}p{1.4cm}}
+\begin{tabular}{>{\centering\arraybackslash}m{1.0cm}
+                >{\centering\arraybackslash}m{1.4cm}
+                >{\centering\arraybackslash}m{1.4cm}
+                >{\centering\arraybackslash}m{1.4cm}
+                >{\centering\arraybackslash}m{1.4cm}}
 \toprule
-           & DBA          & Bad-PFL   & SABLE       & SADBA    \\ \hline
-ACC        & 80.61\%      & 69.79\%   & 79.58\%     & 71.81\%  \\
-ASR        & 5.17\%       & 17.88\%   & 2.45\%      & 1.74\%   \\ 
+    & DBA     & Bad-PFL & SABLE   & SADBA   \\
+\midrule
+ACC & 80.61\% & 69.79\% & 79.58\% & 71.81\% \\
+ASR & 5.17\%  & 17.88\% & 2.45\%  & 1.74\%  \\
 \bottomrule
 \end{tabular}
 \label{kdfl_cifar10_backdoor}
@@ -642,11 +650,11 @@ It is used to evaluate the stability of RTT in constructing natural triggers whe
 DaFKD introduces a domain-aware weighting mechanism for aggregating client logits, thereby improving model performance under Non-IID data distributions and serving as an enhanced KD-FL aggregation framework.
 It is used to evaluate the stability of RTT in establishing the association between the triggers and the backdoor targets through poisoned logits when the logits aggregation mechanism changes.
 
-\hltwo{In the main experiments, the server's public distillation set $\mathcal{D}_d$ contains 10\% of each class's training samples and is disjoint from the private training and test sets.}
+\hltwo{The server's public distillation set $\mathcal{D}_d$ is constructed by sampling 10\% of the training examples from each class. We distribute the remaining 90\% among all clients in a Non-IID manner. $\mathcal{D}_d$ shares no samples with the clients' private training sets or the test set.}
 For logits aggregation, all clients compute logits on the public distillation dataset with a fixed sample order.
 The server aggregates the uploaded logits in a sample-aligned manner.
 
-\hltwo{We partition the remaining 90\% among 20 clients for local training using a Dirichlet distribution with $\alpha = 0.5$}, where a larger $\alpha$ indicates a lower degree of Non-IID~\cite{NON-IID}.
+We set the number of clients to 20 and partition all data under a Non-IID setting according to a Dirichlet distribution with parameter $\alpha = 0.5$, where a larger $\alpha$ indicates a lower degree of Non-IID~\cite{NON-IID}.
 We further vary the degree of Non-IID in the experiments.
 The parameter settings include 30 epochs of KD-FL training and 5 epochs of distillation, with each client performing 5 epochs of private training. 
 The learning rate for private training is set to $10^{-3}$, the distillation learning rate is $10^{-2}$, and the distillation temperature is 5. 
@@ -1236,33 +1244,27 @@ In future work, we plan to explore natural-trigger construction in richer latent
 \bibliographystyle{IEEEtran}
 \bibliography{references}
 
-% \newpage
+\begin{IEEEbiography}[{\includegraphics[width=1in,height=1.25in,keepaspectratio]{Yu Deng.png}}]{Yu Deng}
+received the master's degree in computer technology from Yanshan University, Qinhuangdao, China, in 2022. He is currently pursuing the Ph.D. degree in computer science and technology at Yanshan University. His research interests include federated learning and information security.
+\end{IEEEbiography}
 
-% \section{Biography Section}
-% If you have an EPS/PDF photo (graphicx package needed), extra braces are
-%  needed around the contents of the optional argument to biography to prevent
-%  the LaTeX parser from getting confused when it sees the complicated
-%  $\backslash${\tt{includegraphics}} command within an optional argument. (You can create
-%  your own custom macro containing the $\backslash${\tt{includegraphics}} command to make things
-%  simpler here.)
- 
-% \vspace{11pt}
+\begin{IEEEbiography}[{\includegraphics[width=1in,height=1.25in,keepaspectratio]{Zihao Yang.png}}]{Zihao Yang}
+received the B.E. degree from Yanshan University, Qinhuangdao, China, in 2022, where he is currently pursuing the Ph.D. degree in computer science and technology. His research interests include Internet of Things security and artificial intelligence security.
+\end{IEEEbiography}
 
-% \bf{If you include a photo:}\vspace{-33pt}
-% \begin{IEEEbiography}[{\includegraphics[width=1in,height=1.25in,clip,keepaspectratio]{fig1}}]{Michael Shell}
-% Use $\backslash${\tt{begin\{IEEEbiography\}}} and then for the 1st argument use $\backslash${\tt{includegraphics}} to declare and link the author photo.
-% Use the author name as the 3rd argument followed by the biography text.
-% \end{IEEEbiography}
+% Balance the biographies across the two columns on the last page.
+\vfill\newpage
+\begin{IEEEbiography}[{\includegraphics[width=1in,height=1.25in,keepaspectratio]{Songlei Wang.png}}]{Songlei Wang}
+received the bachelor's degree in software engineering from Yanshan University, Qinhuangdao, China, in 2024. He is currently pursuing a graduate degree in computer technology at Yanshan University. His research interests include federated learning and information security.
+\end{IEEEbiography}
 
-% \vspace{11pt}
+\begin{IEEEbiography}[{\includegraphics[width=1in,height=1.25in,keepaspectratio]{Yuling Mu.png}}]{Yuling Mu}
+received the bachelor's degree in data science and big data technology from Anhui Agricultural University, China, in 2024. She is currently pursuing a graduate degree in computer technology at Yanshan University, Qinhuangdao, China. Her research interests include federated learning and information security.
+\end{IEEEbiography}
 
-% \bf{If you will not include a photo:}\vspace{-33pt}
-% \begin{IEEEbiographynophoto}{John Doe}
-% Use $\backslash${\tt{begin\{IEEEbiographynophoto\}}} and the author name as the argument followed by the biography text.
-% \end{IEEEbiographynophoto}
-
-
-
+\begin{IEEEbiography}[{\includegraphics[width=1in,height=1.25in,keepaspectratio]{Lin Wang.png}}]{Lin Wang}
+(Member, IEEE) received the B.Ed. degree from Northwest Normal University, China, in 2003 and the M.E. and Ph.D. degrees in computer science and engineering from Yanshan University, Qinhuangdao, China, in 2003 and 2009, respectively. He was a visiting scholar at the Illinois Institute of Technology, Chicago, IL, USA, and the University of Victoria, Victoria, BC, Canada. He is currently a professor with the School of Artificial Intelligence (School of Software), Yanshan University. His research interests include AIoT systems and security.
+\end{IEEEbiography}
 
 \vfill
 
