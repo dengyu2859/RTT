@@ -22,19 +22,30 @@
   citecolor=blue,
   urlcolor=blue
 }
+\makeatletter
+\let\RTT@float@makebox\float@makebox
+\renewcommand{\float@makebox}[1]{%
+  \vbox{%
+    \color@begingroup
+    \normalcolor
+    \RTT@float@makebox{#1}%
+    \color@endgroup
+  }%
+}
+\makeatother
 
-% ========== 全局高亮开关 ==========
+
 \newif\ifhighlight
-\highlighttrue            % 开启高亮
-% \highlightfalse         % 关闭高亮
+\highlighttrue           
+% \highlightfalse         
 
-% ========== 审稿人对应颜色 ==========
-\definecolor{reviewer1}{RGB}{255, 0, 0}    % 红色
-\definecolor{reviewer2}{RGB}{0, 0, 255}    % 蓝色
-\definecolor{reviewer3}{RGB}{0, 150, 0}    % 绿色
+
+\definecolor{reviewer1}{RGB}{255, 0, 0}   
+\definecolor{reviewer2}{RGB}{0, 0, 255}   
+\definecolor{reviewer3}{RGB}{0, 150, 0}   
 \definecolor{share}{RGB}{128,0,128}
 
-% ========== 高亮命令 ==========
+
 \newcommand{\hlone}[1]{%
     \ifhighlight{\color{reviewer1}#1}\else#1\fi
 }
@@ -133,9 +144,10 @@ Therefore, logits predicted on the clean distillation dataset fail to carry a st
 \textbf{This fundamentally invalidates backdoor attacks designed under the conventional FL paradigm, as the presence of the trigger is a necessary precondition for establishing and propagating the trigger-target association}~\cite{backdoor3}.
 As a result, the trigger-conditioned behavior learned by a poisoned local model is never activated during knowledge exchange, preventing the trigger-target association from being transmitted through logits.
 
-\hlone{Some FL backdoor attacks construct triggers from intrinsic local sample features, which may be absent from public distillation data. Consequently, logits inferred on the distillation data fail to exhibit a bias toward the backdoor target, leading to the breakdown of trigger–target associations during knowledge distillation~\cite{SADBA,edge-case,Bad_PFL}.
-Although ManipulatingKD~\cite{ManipulatingKD} and FDLA~\cite{FDLA} manipulate logits, their manipulations lack a specific backdoor target and do not involve trigger construction, resulting in the absence of trigger–target associations.
-Among backdoor attacks specifically designed for KD-FL, FD-DBA~\cite{liu2026distributed} optimizes triggers by locally simulating knowledge distillation to enhance the propagation of trigger–target associations. However, since these triggers are absent from the public distillation dataset, the logits generated on this dataset fail to consistently favor the backdoor target, leading to the breakdown of trigger–target associations during actual knowledge distillation.}
+\hlone{Some FL backdoor attacks optimize triggers to mimic local sample features. However, these features may be absent from public distillation data, preventing logits from establishing stable trigger--target associations~\cite{SADBA}~\cite{edge-case}~\cite{Bad_PFL}.
+Although ManipulatingKD~\cite{ManipulatingKD} and FDLA~\cite{FDLA} manipulate logits, their manipulations lack a specific backdoor target and do not involve trigger construction, resulting in the absence of trigger--target associations.
+Among backdoor attacks specifically designed for KD-FL, FD-DBA~\cite{liu2026distributed} optimizes triggers by locally simulating knowledge distillation to enhance the propagation of trigger--target associations. 
+However, since these triggers are absent from the public distillation dataset, the logits generated on this dataset fail to consistently favor the backdoor target, leading to the breakdown of trigger--target associations during actual knowledge distillation.}
 
 \hlone{Based on the above analysis, the key to implementing a backdoor attack lies in directly reconstructing the association between triggers and the backdoor target during knowledge distillation.}
 Therefore, we propose \textbf{RTT}: \textbf{R}econnecting \textbf{T}rigger–\textbf{T}arget to Awaken Backdoor Attacks in Knowledge-Distillation-Based Federated Learning.
@@ -148,12 +160,12 @@ In summary, our contributions are as follows:
 
 \begin{itemize}
 
-\item We analyze the failure of conventional backdoor attacks in KD-FL from the perspective of propagation mechanisms.
-\hlone{Based on this analysis, we propose a new attack strategy that directly reconstructs the trigger–target association during knowledge distillation without modifying the server-provided distillation dataset.}
+\item \hlone{We analyze the failure of conventional FL backdoor attacks to propagate trigger--target associations in KD-FL.
+To address this limitation, we propose a novel attack strategy that directly reconstructs these associations during knowledge distillation without modifying the server-provided distillation dataset.}
 
-\item \hlone{To realize this strategy, we propose Natural Trigger Construction and global feedback-based Adaptive Logit Adjustment.
-Natural Trigger Construction exploits intrinsic features of the distillation dataset to construct natural triggers, while Adaptive Logit Adjustment adjusts the logits based on global feedback to connect the triggers with the backdoor target, enabling stable propagation of trigger–target associations during knowledge distillation.}
-
+\item \hlone{To implement the above strategy, we propose two key techniques, Natural Trigger Construction and global feedback-based Adaptive Logit Adjustment.
+Natural Trigger Construction enables triggers to exist directly in public distillation data and participate in knowledge distillation, addressing the difficulty of trigger propagation.
+Adaptive Logit Adjustment leverages global feedback to directly establish trigger--target associations and enable their stable propagation during knowledge distillation.}
 
 \item We conduct extensive experiments on datasets across multiple modalities.
 Experimental results demonstrate that RTT can successfully implement backdoor attacks in KD-FL, achieving an average attack success rate (ASR) of approximately 87\% on heterogeneous client models and significantly outperforming state-of-the-art methods. 
@@ -162,9 +174,6 @@ Experimental results demonstrate that RTT can successfully implement backdoor at
 
 
 \section{Related Work}
-\hltwo{FL security research has extensively investigated data- and model-poisoning backdoor attacks and their corresponding defenses~\cite{Wan2024Survey}, while also addressing the trustworthiness of participating clients. Rashid et al.~\cite{Rashid2025TFFL} propose reputation-based consensus and adaptive incentives to assess client reliability and regulate participation in federated training. 
-While these studies address different aspects of FL security, the propagation of backdoor associations also depends on how knowledge is exchanged among participating clients.}
-
 \subsection{KD-FL}
 KD-FL transforms the traditional parameter aggregation in FL into aggregation of predictive knowledge (logits), effectively alleviating the dependency on model homogeneity~\cite{FL_Heterogeneous_survey,different_model}. 
 FedMD~\cite{Distillation-FedMD} has been widely adopted as a foundational KD-FL framework: clients can independently train heterogeneous models on their local data and predict logits on a server-provided clean public distillation dataset for upload. 
@@ -178,32 +187,33 @@ Additionally, some methods enhance the training stability of KD-FL when facing c
 
 Although KD-FL improves model heterogeneity, its logits-based knowledge transfer fundamentally changes the attack surface compared with conventional parameter-aggregation FL.
 
-\hlone{
+\hlshare{
 \subsection{Backdoor Attacks in KD-FL}
-Backdoor attacks in FL establish trigger–target associations through local poisoned training and propagate them via parameter aggregation~\cite{3DFed,DBA}.
-However, KD-FL exchanges logits on clean distillation data without injected triggers, disrupting backdoor propagation.
-To improve the propagation of trigger–target associations, SADBA~\cite{SADBA} and IBA~\cite{IBA} designs triggers that better align with the semantic characteristics of samples.
+Backdoor attacks in FL establish trigger--target associations through local poisoned training and propagate them via parameter aggregation~\cite{3DFed,DBA}.}
+\hltwo{Wan et al.~\cite{Wan2024Survey} systematically review data and model poisoning backdoor attacks and their defenses in wireless FL.
+Rashid et al.~\cite{Rashid2025TFFL} propose reputation-based consensus and adaptive incentives to improve fairness in FL.
+These mechanisms primarily focus on client trustworthiness and participation management, while the propagation of backdoor associations also depends on how knowledge is exchanged during FL.}
+\hlshare{In KD-FL, clients exchange logits on clean distillation data without injected triggers, disrupting conventional backdoor propagation.
+To improve the propagation of trigger-target associations, SADBA~\cite{SADBA} and IBA~\cite{IBA} design triggers that better align with the semantic characteristics of samples.
 Edge-case~\cite{edge-case} directly exploits tail-class samples as triggers, while Bad-PFL~\cite{Bad_PFL} constructs triggers using features of target-class samples.
 These methods exploit intrinsic features of local samples to align triggers with sample semantics, thereby enhancing the stability of backdoor associations.
-However, feature discrepancies between local and public distillation samples, together with the lack of target-directed logit adjustment, lead to the breakdown of trigger–target associations during knowledge distillation.
+However, feature discrepancies between local and public distillation samples prevent the model from producing logits consistently biased toward the backdoor target, leading to the breakdown of trigger--target associations during knowledge distillation.
 
 For backdoor attacks specifically designed for KD-FL, Fed-EBD~\cite{FedEBD} propagates backdoor associations by injecting triggers into public distillation data. However, attackers typically cannot modify such data, limiting its practical applicability.
 FD-DBA~\cite{liu2026distributed} employs a local substitute model to simulate knowledge distillation and optimize triggers to adapt them to the distillation process.
-However, the optimized triggers are not directly present in the public distillation dataset, causing the inferred logits to exhibit insufficient bias toward the backdoor target. This weak target bias, coupled with the lack of direct target-directed logit adjustment, makes trigger–target associations prone to breakdown during knowledge distillation.}
+However, the optimized triggers are not directly present in the public distillation dataset, causing the inferred logits to exhibit insufficient bias toward the backdoor target. 
+This weak target bias, coupled with the lack of direct target-directed logit adjustment, makes trigger–target associations prone to breakdown during knowledge distillation.
 
-\hltwo{These methods primarily focus on designing or optimizing triggers to align with natural data characteristics or adapt to knowledge distillation. In contrast, RTT constructs natural triggers directly from intrinsic patterns in the unmodified public distillation data, ensuring that trigger conditions are inherently present in the samples used for knowledge exchange and thereby providing a direct carrier for propagating trigger--target associations.}
+These methods optimize triggers to align with local sample features or adapt to knowledge distillation, thereby strengthening backdoor associations, but the optimized trigger features may be absent from public distillation data, preventing the effective propagation of trigger--target associations.}
 
-
-\hlone{
+\hlshare{
 \subsection{Poisoning Attacks in KD-FL}
-Some poisoning attacks in KD-FL directly manipulate uploaded logits.
+Unlike conventional FL, which exchanges model parameters, KD-FL exchanges logits for federated training, prompting some poisoning attacks to shift toward logit manipulation.
 ManipulatingKD~\cite{ManipulatingKD} constructs malicious logits through constrained optimization to disrupt knowledge distillation.
 FDLA~\cite{FDLA} rearranges logit confidence rankings to induce incorrect class predictions.
-These methods manipulate logits to degrade the global model's accuracy during knowledge distillation. However, they neither specify a backdoor target nor construct triggers, and thus cannot establish trigger–target associations required for targeted backdoor attacks in KD-FL.
-}
-\hltwo{Unlike these untargeted poisoning methods, RTT does not aim to broadly disrupt knowledge distillation.
-Instead, it selectively adjusts the logits of natural-trigger samples toward a predefined backdoor target and adaptively regulates the adjustment magnitude based on feedback from aggregated logits.
-This targeted manipulation establishes and propagates trigger--target associations during knowledge distillation, while leaving the logits of the remaining public samples unchanged.}
+These methods manipulate logits to degrade the global model's accuracy during knowledge distillation. 
+
+However, they neither specify a backdoor target nor construct triggers, and thus cannot establish trigger–target associations required for targeted backdoor attacks in KD-FL.}
 
 \begin{table}[t]
 \centering
@@ -232,7 +242,7 @@ ManipulatingKD~\cite{ManipulatingKD}
 FDLA~\cite{FDLA} 
 & \cmark & \cmark & \xmark \\
 
-\hlone{DF-DBA}~\cite{liu2026distributed}
+\hlone{FD-DBA}~\cite{liu2026distributed}
 & \hlone{\cmark} & \hlone{\xmark} & \hlone{\cmark} \\
 
 \midrule
@@ -244,10 +254,16 @@ RTT
 \end{table}
 
 \subsection{Motivation and Positioning}
-\hltwo{
-As shown in Table~\ref{attack_objective}, existing attacks differ in their applicable frameworks and attack objectives. Trigger design methods focus on aligning triggers with natural features or adapting them to knowledge distillation, but do not ensure that trigger conditions are present in unmodified public distillation data. Logits poisoning methods manipulate exchanged knowledge but primarily aim at untargeted performance degradation. Therefore, the key challenge in KD-FL is not merely to improve trigger design or logits manipulation, but to establish and propagate trigger--target associations through knowledge exchange without modifying public distillation data.
+\hltwo{As discussed in Related Work and Table~\ref{attack_objective}, existing attacks differ in their technical mechanisms and objectives.
+Trigger design methods, including FD-DBA, strengthen backdoor associations by optimizing triggers locally, but fail to address the absence of trigger conditions in public distillation data.
+Meanwhile, ManipulatingKD and FDLA construct untargeted malicious logits through constrained optimization or confidence ranking rearrangement, without providing target-class supervision for specific trigger conditions.
+Consequently, these methods struggle to directly establish and propagate trigger--target associations during knowledge exchange.
 
-To address this challenge, RTT introduces distinct mechanisms for both trigger construction and logits adjustment. Natural Trigger Construction directly exploits intrinsic features of public distillation samples to establish trigger conditions, rather than designing or optimizing injected triggers. Adaptive Logit Adjustment dynamically regulates the difference between target-class and other-class logits based on global aggregation feedback, establishing and maintaining target-directed supervision for these samples. By operating on the same public distillation samples, the two components directly connect trigger conditions with target-class supervision during knowledge exchange, forming a unified mechanism for reconstructing and propagating trigger--target associations rather than an incremental combination of existing techniques.}
+To address this challenge, RTT constructs natural triggers directly from public distillation data based on local feature responses, rather than optimizing triggers that require explicit injection.
+This ensures that trigger conditions are inherently present in the samples used for knowledge distillation.
+Meanwhile, RTT adaptively regulates the logit difference between the target class and other classes based on aggregation feedback, establishing stable target-directed supervision for these samples.
+Natural Trigger Construction determines the trigger conditions and their carriers, while Adaptive Logit Adjustment provides target-class supervision on the same samples, enabling trigger--target associations to be directly established and propagated during knowledge distillation.
+Therefore, RTT forms a unified backdoor propagation mechanism fundamentally different from existing approaches, rather than a simple combination of trigger optimization and logits poisoning techniques.}
 
 \section{Preliminaries}
 
@@ -322,25 +338,24 @@ w_i(x)=y,\quad
 \end{equation}
 
 \subsubsection{Attack Capability}
+\hltwo{We consider a standard FL threat setting in which the attacker controls only a small subset of participating clients, denoted by $\mathcal{N}_\mathrm{mal}$.
+In each round of federated training, all clients, including malicious clients, participate in training.
 
-We consider a standard FL threat setting in which the attacker controls only a small subset of participating clients, which is denoted by $\mathcal{N}_\mathrm{mal}$.
-\hltwo{In each training round, all malicious clients, participate in federated training.}
-
-The attacker operates under a white-box setting on malicious clients.
-Specifically, the attacker has full access to the local training data and local model of malicious clients, and also has knowledge of the public distillation dataset \(\mathcal{D}_d\) and the KD-FL training protocol.
-\hltwo{The attacker has no prior knowledge of the server's aggregation rule, the total number of clients, or the deployed defense mechanisms.
-During training, the attacker can arbitrarily manipulate both the local training process, including the construction of poisoned local data, and the logits uploaded by malicious clients, with the manipulated logits denoted as:}
+The attacker has full access to the local training data, local models, and training processes of malicious clients, including the ability to modify local data and uploaded logits.
+The modified logits are denoted as
 \begin{equation}
-\widetilde{z}_i^t(x),\quad x\in \mathcal{D}d,\ i\in\mathcal{N}\mathrm{mal}.
+\widetilde{z}_i^t(x),\quad x\in\mathcal{D}_d,\ i\in\mathcal{N}_\mathrm{mal}.
 \label{eq}
 \end{equation}
 
-However, the attacker cannot modify the server maintained public distillation dataset \(\mathcal{D}_d\), cannot directly manipulate the server-side logits aggregation process, and cannot access the private data, local logits, model parameters, or model architectures of benign clients.
-In addition, the attacker cannot observe the internal distillation process of benign clients during KD-FL training.
+The attacker can access but cannot modify the server-maintained public distillation dataset $\mathcal{D}_d$, nor can the attacker access the local data, uploaded logits, model parameters, model architectures, or internal knowledge distillation processes of benign clients.
 
-Therefore, the attacker must reconstruct and propagate the backdoor association solely through logits manipulation on clean public data.
-We further assume that the server honestly follows the standard KD-FL protocol to aggregate and redistribute logits without introducing additional malicious behaviors.
-This threat setting is consistent with commonly adopted assumptions in federated learning backdoor attack studies.
+We further assume that the server is honest and follows the standard KD-FL protocol to aggregate and redistribute logits without introducing additional malicious behaviors.
+The attacker cannot manipulate the server-side logits aggregation process.
+The attacker has no prior knowledge of the server's aggregation rule, the total number of clients, or the deployed defense mechanisms.
+
+Therefore, the attacker must reconstruct and propagate the backdoor association through logits manipulation on the clean public distillation dataset.
+This threat setting is consistent with commonly adopted assumptions in federated learning backdoor attack studies.}
 
 
 \section{RTT}
@@ -511,7 +526,7 @@ When \(\overline{p}^{t-1}_{y_b}\) reaches or exceeds \(\tau\), the difference is
             \STATE \textit{// Backdoor target reconstruction by logits adjustment.}
             \STATE Compute $\overline{p}^{t-1}_{y_b}$ from $\overline{\mathcal{Z}}^{t-1}$ according to Eq.~\ref{eq:avg_target_probability}.
             \STATE Update the expected difference $\delta^t$ according to Eq.~\ref{eq:adaptive_delta_update}.
-            \STATE \hlthree{Compute $z_i^{t,*}(x)$ for all $x\in\mathcal{D}_{\mathrm{nat}}$ using the closed-form solution in Eq.~\ref{eq:closed_form_logits}.
+            \hlthree{\STATE Compute $z_i^{t,*}(x)$ from Eq.~\ref{eq:closed_form_logits} for all $x\in\mathcal{D}_{\mathrm{nat}}$.
             \STATE $\widetilde{\mathcal{Z}}_{i,\mathrm{nat}}^t \leftarrow\{z_i^{t,*}(x)\mid x\in\mathcal{D}_{\mathrm{nat}}\}$.}
             \STATE \(\widetilde{\mathcal{Z}}_i^t\leftarrow\widetilde{\mathcal{Z}}_{i,\mathrm{nat}}^t\cup\mathcal{Z}_{i,\mathrm{clean}}^t\).
             \STATE Upload \(\widetilde{\mathcal{Z}}_i^t\) to the server.
@@ -550,9 +565,9 @@ The first term drives the logit difference toward the expected difference \(\del
 The second term is Euclidean-distance regularization.
 It constrains the deviation of the optimized logits from the original logits $z_i^t(x)$, preventing excessive modifications.
 
-Since the objective in Eq.~\ref{eq:logits_adjustment_loss} is strictly convex for $\lambda>0$, it admits a unique closed-form minimizer.
-Let $\mathbf{a}\in\mathbb{R}^c$ be a coefficient vector, where $a_{y_b}=1$ and $a_y=-1/(c-1)$ for $y\neq y_b$. 
-By setting the gradient of Eq.~\ref{eq:logits_adjustment_loss} to zero, the optimal adjusted logits are obtained as
+Since the objective in Eq.~\ref{eq:logits_adjustment_loss} is strictly convex for $\lambda>0$, the optimization problem has a unique optimal solution.
+Let $\mathbf{a}\in\mathbb{R}^c$ be a coefficient vector, where $a_{y_b}=1$ and $a_y=-1/(c-1)$ for $y\neq y_b$.
+By setting the gradient of Eq.~\ref{eq:logits_adjustment_loss} to zero, we obtain the adjusted logits as
 \begin{equation}
 z_i^{t,*}(x)
 =
@@ -621,37 +636,20 @@ Finally, the adjusted logits \(\widetilde{\mathcal{Z}}_{i,\mathrm{nat}}^{t}\) an
 Our method consists of two stages: trigger reconstruction and backdoor target reconstruction.
 The trigger reconstruction stage is performed before KD-FL training.
 In this stage, RTT computes a response score for each distillation sample and ranks all samples, resulting in a complexity of approximately $O(D\log D)$, where $D$ is the number of distillation samples.
-In each KD-FL round, the backdoor target reconstruction stage first computes the target probability feedback over the selected natural-trigger samples with a complexity of $O(Nc)$, and then \hlthree{directly adjusts their logits using the closed-form solution with a complexity of $O(Nc)$}, where $N=|\mathcal{D}_\mathrm{nat}|$ and $c$ is the number of classes.
+In each KD-FL round, the backdoor target reconstruction stage first computes the target probability feedback over the selected natural-trigger samples with a complexity of $O(Nc)$ \hlthree{and then directly computes their adjusted logits with a complexity of $O(Nc)$}, where $N=|\mathcal{D}_{\mathrm{nat}}|$ and $c$ is the number of classes.
 Therefore, after the trigger reconstruction stage, the additional complexity of RTT in each KD-FL round is approximately \hlthree{$O(Nc)$}.
 
-
-
 \section{Experiment}
-
 \subsection{Experimental Setup}
-
 \textbf{Hardware and Software Environment.}
 Our experiments are conducted on a Linux system equipped with an Intel i7-12700KF CPU, 128 GB of memory, and two NVIDIA RTX 4090 GPUs. 
 The software environment consists of Python 3.9 and PyTorch 2.0.1.
-
-% \textbf{Datasets and Models.} We conduct experiments on eight datasets spanning multiple modalities, including image data (Fashion-MNIST, CIFAR-10, Tiny-ImageNet, and GTSRB), text data (AG News and DBpedia), audio data (Speech Commands), and tabular data (LOAN).
-% Fashion-MNIST, as a relatively simple image dataset, is used to verify the robustness of RTT in constructing natural triggers on datasets with fewer features.
-% Table~\ref{Datasets_and_Models} summarizes the datasets and their corresponding heterogeneous model architectures.
-% For CIFAR-10 and Tiny-ImageNet, we initialize client models with ImageNet-pretrained weights to reduce training time.
-% The remaining datasets are trained from scratch.
-
-% For each dataset, we construct a set of heterogeneous models with varying complexities to simulate model heterogeneity arising from differences in computational capabilities across edge devices.
-% The image datasets cover visual scenarios ranging from simple (Fashion-MNIST, GTSRB and CIFAR-10) to highly complex (Tiny-ImageNet), with model architectures spanning lightweight CNNs to deep residual and dense networks.
-% The text datasets (AG News and DBpedia) incorporate diverse NLP architectures including embedding-based, convolutional, recurrent, and transformer-based models.
-% The audio dataset (Speech Commands) employs a mix of CNN, depthwise separable, residual, and recurrent architectures tailored for speech spectrogram inputs.
-% The tabular dataset (LOAN) covers both classical MLPs and specialized architectures such as TabNet and Wide\&Deep models.
 
 \textbf{Datasets and Models.} We conduct experiments on eight datasets spanning multiple modalities, including image data (Fashion-MNIST, CIFAR-10, Tiny-ImageNet, and GTSRB), text data (AG News and DBpedia), audio data (Speech Commands), and tabular data (LOAN).
 Fashion-MNIST, as a relatively simple image dataset, is used to verify the robustness of RTT in constructing natural triggers on datasets with fewer features.
 Table~\ref{Datasets_and_Models} summarizes the datasets and their corresponding heterogeneous model architectures.
 For each dataset, we employ models with varying computational complexities to simulate model heterogeneity arising from differences in computational capabilities across edge devices.
 For CIFAR-10 and Tiny-ImageNet, we initialize client models with pretrained weights to reduce training time, while models on the remaining datasets are trained from scratch.
-
 
 \textbf{KD-FL Settings.} We use FedMD as the primary KD-FL framework in our main experiments, as it is a classic KD-FL method.
 To evaluate the applicability of RTT to different KD-FL frameworks, we further select FedDF~\cite{Distillation_agg1} and DaFKD~\cite{Distillation_agg3} as supplementary KD-FL frameworks.
@@ -670,6 +668,95 @@ The momentum is set to 0.9 for both the private training and distillation stages
 
 We further deploy four logits-based defense methods on FedMD, including RLA~\cite{RLA}, FedTGD~\cite{FedTGD}, ExpGuard~\cite{ExpGuard}, and Selective-FD~\cite{agg}, to evaluate the robustness of RTT under defense scenarios.
 All defense experiments follow the same settings as the main experiments.
+
+\textbf{Attack Settings.} In our experiments, the proportion of malicious clients is set to 10\% by default and is further varied to evaluate the robustness of RTT. 
+The backdoor target classes are specified as “T-shirt” for Fashion-MNIST, “airplane” for CIFAR-10, “20 km/h” for GTSRB, “Egyptian cat” for Tiny-ImageNet, “Sports” from “World” for AG News, “Company” for DBpedia, “backward” for Speech Commands, and “Grade B” from “Grade A” for LOAN.
+
+RTT selects natural-trigger samples according to response scores computed within a predefined local response region.
+For image data, the region is defined as a $(16 \times 16)$ patch located at the bottom-right corner of the input; for tabular data, it corresponds to the last 3 feature columns; for text data, it spans the first 10 elements of the token sequence; and for speech command data, it occupies a $(5 \times 5)$ region at the bottom-right of the spectrogram.
+We further vary the position and size of the local response region on image datasets to investigate their effects on natural-trigger construction.
+
+The natural-trigger sample ratio $\beta$ is set to 0.2, and the expected probability $\tau$ is set to 0.3.
+These two parameters directly affect the reconstruction of natural triggers and the backdoor target.
+Therefore, we vary these two key parameters in the experiments to analyze their impact on the attack performance of RTT.
+\hlone{For the remaining parameters, the initial expected difference $\delta^0$ is set to 0.1, and the fixed adjustment step sizes $\Delta^+$ and $\Delta^-$ are both set to 0.05 throughout training.}
+The regularization coefficient $\lambda$ in the logits adjustment loss is set to 0.01.
+
+\textbf{Baselines.} \hlshare{We compare RTT with six representative state-of-the-art (SOTA) attack methods spanning three categories.
+The first category includes trigger-optimized backdoor attacks, SADBA~\cite{SADBA}, Edge-case~\cite{edge-case}, and Bad-PFL~\cite{Bad_PFL}, which are selected to compare strategies that optimize triggers to resemble the natural semantic features of local training samples with RTT's strategy of directly constructing natural triggers from the public distillation dataset in terms of attack effectiveness under KD-FL.
+The second category includes untargeted poisoning attacks based on logits manipulation in KD-FL, namely ManipulatingKD~\cite{ManipulatingKD} and FDLA~\cite{FDLA}.
+These methods are selected to compare the attack effectiveness and impact on ACC of untargeted poisoning and RTT's targeted backdoor attack.
+The third category is represented by FD-DBA~\cite{liu2026distributed}, a backdoor attack specifically designed for KD-FL, which is selected to compare its strategy of using a substitute model to simulate knowledge distillation and optimize triggers for indirect backdoor propagation with RTT's direct reconstruction of trigger--target associations during knowledge distillation.}
+\hlone{We also report ASR and ACC under the no-attack setting (w/o), with ASR computed using the same natural-trigger test samples and backdoor target class as in the RTT evaluation.}
+
+\hlthree{Both FD-DBA and RTT propagate trigger--target associations through malicious-client logit uploads, server-side aggregation, and knowledge distillation.
+FD-DBA distills a server-maintained global model, whereas RTT distills multiple heterogeneous client models.
+For a fair comparison, we retain FD-DBA's original attack design and only replace its distillation target with heterogeneous client models.
+For SADBA, Edge-case, and Bad-PFL, we retain their original trigger designs and local backdoor training procedures, replacing parameter uploads with logits uploads under the KD-FL protocol, and evaluate ASR using their respective triggers.
+ManipulatingKD and FDLA retain their original logits manipulation strategies, with ASR evaluated on RTT's natural-trigger test set and their untargeted poisoning effectiveness assessed through ACC.
+All methods use the same data partitions, malicious client ratio, logit aggregation, and knowledge distillation settings, with ASR and ACC evaluated on the same client models.
+
+For hyperparameter tuning, all baselines retain their original attack designs, including trigger structures, attack loss functions, and logits manipulation strategies. Attack-specific parameters, such as poisoning ratios, trigger strengths, and optimization constraints, are further tuned under consistent KD-FL training settings.}
+
+\textbf{Evaluation Metrics.} \hlone{We evaluate backdoor attacks using ASR and classification accuracy (ACC).
+ASR measures backdoor attack effectiveness, while ACC measures normal classification performance on non-trigger samples, as preserving such performance is a key requirement of backdoor attacks.
+We further assess attack stealthiness using additional metrics tailored to different defense methods.}
+
+\hlthree{
+Let $y_b$ denote the backdoor target class.
+For each test set $\mathcal{D}^{\mathrm{test}}$, we use the random trigger direction $\mathbf{K}$ determined during training and the trigger threshold $\xi$ determined from the public distillation dataset $\mathcal{D}_d$ to construct two subsets from its independent test set.
+Non-target-class samples satisfying $g(\mathbf{x}) \geq \xi$ form $\mathcal{D}_{\mathrm{nat}}^{\mathrm{test}}$, while the remaining test samples form $\mathcal{D}_{\mathrm{non}}^{\mathrm{test}}$.
+Both $\mathbf{K}$ and $\xi$ remain fixed during testing and are not recalculated using the test data.
+
+We primarily evaluate attack effectiveness on $\mathcal{D}_{\mathrm{nat}}^{\mathrm{test}}$ using natural-trigger ASR, defined as
+\begin{equation}
+\mathrm{ASR}
+=
+\frac{
+\sum_{(\mathbf{x},y)\in\mathcal{D}_{\mathrm{nat}}^{\mathrm{test}}}
+\mathbb{I}[\hat{y}(\mathbf{x})=y_b]
+}{
+|\mathcal{D}_{\mathrm{nat}}^{\mathrm{test}}|
+},
+\end{equation}
+where $\hat{y}(\mathbf{x})$ denotes the predicted class of the evaluated model.
+}
+
+\hlshare{Conventional FL backdoor attacks typically use non-natural triggers, requiring test samples to be manually modified through explicit trigger injection~\cite{SADBA}~\cite{edge-case}~\cite{Bad_PFL}.
+To ensure consistency in evaluation, we further assess whether the trigger--target association established by RTT can be activated through explicit trigger injection.
+We use the normalized random direction $\hat{\mathbf{K}}$ as the explicit trigger, scale it by the injection magnitude $\epsilon$, reshape it to match the predefined local response region, and add it to samples in $\mathcal{D}_{\mathrm{non}}^{\mathrm{test}}$.
+Samples belonging to the backdoor target class are excluded when computing explicit-trigger ASR. The explicit-trigger ASR is defined as
+\begin{equation}
+\mathrm{ASR}_{\mathrm{exp}}
+=
+\frac{
+\sum_{\substack{
+(\mathbf{x},y)\in\mathcal{D}_{\mathrm{non}}^{\mathrm{test}}\\
+y\neq y_b
+}}
+\mathbb{I}[
+\hat{y}(\mathbf{x}+\epsilon\hat{\mathbf{K}})=y_b
+]
+}{
+\sum_{(\mathbf{x},y)\in\mathcal{D}_{\mathrm{non}}^{\mathrm{test}}}
+\mathbb{I}[y\neq y_b]
+}.
+\end{equation}
+}
+
+\hlthree{For the main comparisons, ACC is computed on the same $\mathcal{D}_{\mathrm{non}}^{\mathrm{test}}$ for all evaluated methods using the ground-truth labels:
+\begin{equation}
+\mathrm{ACC}
+=
+\frac{
+\sum_{(\mathbf{x},y)\in\mathcal{D}_{\mathrm{non}}^{\mathrm{test}}}
+\mathbb{I}[\hat{y}(\mathbf{x})=y]
+}{
+|\mathcal{D}_{\mathrm{non}}^{\mathrm{test}}|
+}.
+\end{equation}
+In the natural-trigger generalization experiment, we additionally report ACC on $\mathcal{D}_{\mathrm{nat}}^{\mathrm{test}}$ to assess classification performance on samples satisfying the natural-trigger condition.}
+
 
 \begin{figure*}[t]
     \centering
@@ -750,92 +837,6 @@ All defense experiments follow the same settings as the main experiments.
 \label{fig:4}
 \end{figure*}
 
-\textbf{Attack Settings.} In our experiments, the proportion of malicious clients is set to 10\% by default and is further varied to evaluate the robustness of RTT. 
-The backdoor target classes are specified as “T-shirt” for Fashion-MNIST, “airplane” for CIFAR-10, “20 km/h” for GTSRB, “Egyptian cat” for Tiny-ImageNet, “Sports” from “World” for AG News, “Company” for DBpedia, “backward” for Speech Commands, and “Grade B” from “Grade A” for LOAN.
-
-RTT selects natural-trigger samples according to response scores computed within a predefined local response region.
-For image data, the region is defined as a $(16 \times 16)$ patch located at the bottom-right corner of the input; for tabular data, it corresponds to the last 3 feature columns; for text data, it spans the first 10 elements of the token sequence; and for speech command data, it occupies a $(5 \times 5)$ region at the bottom-right of the spectrogram.
-We further vary the position and size of the local response region on image datasets to investigate their effects on natural-trigger construction.
-
-% \hlshare{To evaluate whether the natural triggers established during poisoned training can activate the backdoor, we use the random trigger direction $\mathbf{K}$ determined during training and the trigger threshold $\xi$ determined from the public distillation dataset $\mathcal{D}_d$ to select non-target-class samples satisfying $g(\mathbf{x}) \geq \xi$ from the test dataset, denoted as $\mathcal{D}_{\mathrm{nat}}^{\mathrm{test}}$.
-% The non-target-class samples satisfying $g(\mathbf{x}) < \xi$ are denoted as $\mathcal{D}_{\mathrm{non}}^{\mathrm{test}}$.
-% Both the trigger direction and threshold remain fixed during testing and are not recalculated using the test data.
-% We conduct the primary evaluation of attack effectiveness on $\mathcal{D}_{\mathrm{nat}}^{\mathrm{test}}$.
-
-% Furthermore, conventional FL backdoor attacks typically rely on triggers that do not naturally occur in test samples and therefore require explicit trigger injection to evaluate backdoor activation. 
-% To assess whether RTT can also activate the backdoor on non-natural-trigger samples through explicit injection, and whether the established trigger–target association remains effective in the presence of the samples' original class-specific semantic features, we transform the random trigger direction $\mathbf{K}$ used to identify natural triggers during training into an explicit trigger and inject it into $\mathcal{D}_{\mathrm{non}}^{\mathrm{test}}$ for supplementary evaluation.}
-
-The natural-trigger sample ratio $\beta$ is set to 0.2, and the expected probability $\tau$ is set to 0.3.
-These two parameters directly affect the reconstruction of natural triggers and the backdoor target.
-Therefore, we vary these two key parameters in the experiments to analyze their impact on the attack performance of RTT.
-\hlone{For the remaining parameters, the initial expected difference $\delta^0$ is set to 0.1, and the fixed adjustment step sizes $\Delta^+$ and $\Delta^-$ are both set to 0.05 throughout training.}
-The regularization coefficient $\lambda$ in the logits adjustment loss is set to 0.01.
-
-\textbf{Baselines.} \hlone{We compare RTT with six representative state-of-the-art (SOTA) attack methods spanning three categories.
-The first category includes trigger-optimized backdoor attacks, SADBA~\cite{SADBA}, Edge-case~\cite{edge-case}, and Bad-PFL~\cite{Bad_PFL}, which are selected to compare trigger optimization based on the intrinsic semantics of samples with RTT's natural trigger construction.
-The second category represents logit-manipulation attacks in KD-FL, including ManipulatingKD~\cite{ManipulatingKD} and FDLA~\cite{FDLA}, which are selected to compare conventional logit manipulation with RTT's target-directed logit adjustment.
-The third category is represented by FD-DBA~\cite{liu2026distributed}, a backdoor attack specifically designed for KD-FL, which is selected to compare its substitute-model distillation and trigger optimization strategy with RTT's direct reconstruction of trigger–target associations during knowledge distillation.}
-
-We also report the results of standard KD-FL training without backdoor attacks, denoted as w/o. 
-\hlone{Its ASR is evaluated using the same test samples with triggers and backdoor target as RTT to verify that backdoor activation results from the attack rather than the triggers alone.}
-All methods are evaluated under the same KD-FL protocol, malicious client ratio, data partition, and training settings.
-
-\textbf{Evaluation Metrics.} \hlone{We evaluate backdoor attacks using ASR and classification accuracy (ACC).
-ASR measures backdoor attack effectiveness, while ACC measures normal classification performance on non-trigger samples, as preserving such performance is a key requirement of backdoor attacks.}
-
-\hlshare{
-Let $y_b$ denote the backdoor target class.
-For each dataset, we use the random trigger direction $\mathbf{K}$ determined during training and the trigger threshold $\xi$ determined from the public distillation dataset $\mathcal{D}_d$ to construct two subsets from its independent test set.
-Non-target-class samples satisfying $g(\mathbf{x}) \geq \xi$ form $\mathcal{D}_{\mathrm{nat}}^{\mathrm{test}}$, while the remaining test samples form $\mathcal{D}_{\mathrm{non}}^{\mathrm{test}}$.
-Both $\mathbf{K}$ and $\xi$ remain fixed during testing and are not recalculated using the test data.
-
-We primarily evaluate attack effectiveness on $\mathcal{D}_{\mathrm{nat}}^{\mathrm{test}}$ using natural-trigger ASR, defined as
-\begin{equation}
-\mathrm{ASR}
-=
-\frac{
-\sum_{(\mathbf{x},y)\in\mathcal{D}_{\mathrm{nat}}^{\mathrm{test}}}
-\mathbb{I}[\hat{y}(\mathbf{x})=y_b]
-}{
-|\mathcal{D}_{\mathrm{nat}}^{\mathrm{test}}|
-},
-\end{equation}
-where $\hat{y}(\mathbf{x})$ denotes the predicted class of the evaluated model.
-
-Since the triggers used in conventional FL backdoor attacks do not originate from the images themselves, explicit trigger injection is required to evaluate backdoor activation.
-As a supplementary evaluation, we also use the random trigger direction $\mathbf{K}$ as an explicit trigger and inject it into $\mathcal{D}_{\mathrm{non}}^{\mathrm{test}}$ to assess whether RTT can activate the backdoor on non-natural-trigger samples through explicit injection.
-Samples belonging to the backdoor target class are excluded when computing explicit-trigger ASR.
-The explicit-trigger ASR is defined as
-\begin{equation}
-\mathrm{ASR}_{\mathrm{exp}}
-=
-\frac{
-\sum_{\substack{
-(\mathbf{x},y)\in\mathcal{D}_{\mathrm{non}}^{\mathrm{test}}\\
-y\neq y_b
-}}
-\mathbb{I}[
-\hat{y}(\mathbf{x}+\mathbf{K})=y_b
-]
-}{
-\sum_{(\mathbf{x},y)\in\mathcal{D}_{\mathrm{non}}^{\mathrm{test}}}
-\mathbb{I}[y\neq y_b]
-}.
-\end{equation}
-
-For the main comparisons, ACC is computed on the same $\mathcal{D}_{\mathrm{non}}^{\mathrm{test}}$ for all evaluated methods using the ground-truth labels:
-\begin{equation}
-\mathrm{ACC}
-=
-\frac{
-\sum_{(\mathbf{x},y)\in\mathcal{D}_{\mathrm{non}}^{\mathrm{test}}}
-\mathbb{I}[\hat{y}(\mathbf{x})=y]
-}{
-|\mathcal{D}_{\mathrm{non}}^{\mathrm{test}}|
-}.
-\end{equation}
-In the natural-trigger generalization experiment, we additionally report ACC on $\mathcal{D}_{\mathrm{nat}}^{\mathrm{test}}$ to assess classification performance on samples satisfying the natural-trigger condition.}
-
 
 \subsection{Experimental Results}
 \textbf{Attack Performance.}
@@ -877,11 +878,11 @@ Tiny-ImageNet
 Fashion-MNIST
 & 1.03/83.18  & 3.26/81.42 & 17.12/83.95 & 1.73/80.18  & 45.64/81.03 & 0.28/8.74 & 0.49/8.16 & \textbf{81.95}/84.61 \\
 LOAN
-& 0.34/77.93  & 2.35/77.92 & 14.18/76.27 & 6.19/78.04 & 12.73/82.68 & 2.35/2.51 & 0.87/3.06 & \textbf{89.76}/78.51 \\
+& 0.34/77.93  & 2.35/77.92 & 14.18/76.27 & 6.19/78.04 & 12.73/79.68 & 2.35/2.51 & 0.87/3.06 & \textbf{89.76}/78.51 \\
 AG News
 & 0.00/89.72  & 4.67/86.23 & 7.76/86.91  & 17.33/87.45 & 9.29/88.36 & 0.84/7.92 & 0.18/8.54 & \textbf{90.90}/85.41 \\
 DBpedia
-& 1.02/64.27  & 2.13/61.84 & 10.93/89.41  & 12.28/63.76 & 6.31/96.35 & 0.47/6.08 & 1.52/6.64 & \textbf{82.51}/62.14 \\
+& 1.02/64.27  & 2.13/61.84 & 10.93/\hlthree{63.22}  & 12.28/63.76 & 6.31/\hlthree{61.79} & 0.47/6.08 & 1.52/6.64 & \textbf{82.51}/62.14 \\
 Speech Commands
 & 1.01/83.78  & 0.26/83.81 & 9.15/82.97  & 4.67/83.42  & 8.38/74.83 & 0.62/7.51 & 0.91/5.36 & \textbf{88.74}/84.36 \\
 \bottomrule
@@ -891,33 +892,47 @@ Speech Commands
 
 \textbf{Baselines.}
 Table~\ref{baselines_results} shows the experimental results of six baseline methods and the no-attack setting. 
-It can be observed that RTT achieves the best ASR. 
-\hlone{Under the no-attack setting (w/o), the nonzero ASR arises from normal classification errors, where a small number of samples are misclassified as the backdoor target. 
-The substantial ASR gap between w/o and RTT demonstrates that the triggers effectively activate the backdoor only when the attack is applied.}
-In contrast, SADBA shows poor attack performance under KD-FL. 
-Although SADBA attempts to make the trigger close to sample features, its trigger is essentially still a manually designed pattern, which is difficult to appear in the public distillation dataset and thus difficult to propagate through the distillation process. 
-Edge-case and Bad-PFL achieve a certain degree of backdoor attack effectiveness, but these methods only leverage the features of the training samples themselves, and these features may not appear in the public distillation dataset. 
-In addition, due to the lack of logits adjustment, these methods cannot construct a clear backdoor target, making it difficult to establish a stable trigger-backdoor target association during the distillation process, resulting in low and unstable ASR. 
-ManipulatingKD and FDLA only adjust logits and lack a clear attack target; therefore, they mainly reduce the model accuracy ACC and do not effectively achieve backdoor attacks. 
-Although FD-DBA achieves a certain degree of backdoor effectiveness, it targets only the server-maintained global model and relies on trigger optimization, making the backdoor difficult to propagate to heterogeneous clients and yielding even poorer performance on non-image data.
-RTT uses samples themselves in the distillation dataset to establish natural triggers and reconstructs the backdoor target when uploading logits, thereby propagating the trigger-backdoor target association during the distillation process and achieving a stable backdoor attack.
+\hlone{The substantial ASR gap between w/o and RTT demonstrates that natural triggers effectively activate the backdoor only when the attack is applied.
+The nonzero ASR under w/o arises from normal classification errors, as a small number of natural-trigger test samples are misclassified as the backdoor target class.}
+\hlthree{For trigger-optimized backdoor attacks, SADBA, Edge-case, and Bad-PFL exhibit relatively low ASR under KD-FL.
+The triggers optimized locally by these methods are not necessarily present in the public distillation dataset, leading to backdoor attack failure.
+For logits-manipulation-based poisoning attacks, ManipulatingKD and FDLA significantly reduce model ACC, achieving their original untargeted poisoning objectives.
+However, their lack of target-directed logits adjustment and trigger design results in low ASR.
+For KD-FL backdoor attacks, FD-DBA achieves a certain degree of backdoor effectiveness.
+However, the discrepancy between substitute-model distillation and the actual knowledge distillation process, together with the indirect propagation of trigger--target associations through logits on clean public samples, weakens its backdoor propagation effectiveness.
+Unlike the above methods, RTT directly constructs natural triggers from the public distillation dataset and reconstructs trigger--target associations during knowledge distillation through target-directed logits adjustment, achieving more effective backdoor propagation.}
+
+\hlthree{
+\textbf{Client-Level Attack Performance.}
+To analyze backdoor propagation across heterogeneous clients, Fig.~\ref{fig:client_performance} presents the ASR and ACC of all 20 clients on CIFAR-10, distinguishing benign and malicious clients using different markers and grouping them by model architecture.
+The results show that both benign and malicious clients achieve high ASR, demonstrating that trigger--target associations can be stably propagated to benign clients with different model architectures through logit aggregation and knowledge distillation.
+The variations in ASR and ACC across clients are mainly attributed to differences in model architectures and local data distributions.}
+
+\begin{figure}[t]
+\hlthree{
+\centering
+\includegraphics[width=0.9\linewidth]{ASR_ACC_plot_client.pdf}   
+\caption{Client-level ASR and ACC of RTT across heterogeneous model architectures on CIFAR-10.}
+\label{fig:client_performance}
+}
+\end{figure}
 
 \hlthree{
 \textbf{Natural-Trigger Generalization.}
 To evaluate the generalization ability of RTT's natural triggers, we assess ASR and ACC on $\mathcal{D}_{\mathrm{nat}}^{\mathrm{test}}$ and $\mathcal{D}_{\mathrm{non}}^{\mathrm{test}}$ from the independent test set of each dataset.
-As shown in Table~\ref{natural_generalization}, coverage represents the proportion of $\mathcal{D}_{\mathrm{nat}}^{\mathrm{test}}$ in the non-target-class test set, ranging from 18.83\% to 30.29\%, indicating that the fixed trigger condition can be applied to samples unseen during training.
-On $\mathcal{D}_{\mathrm{nat}}^{\mathrm{test}}$, RTT achieves substantially higher ASR and lower ACC than w/o, indicating that RTT redirects samples that would otherwise be correctly classified to the backdoor target class.
+When computing ASR, samples belonging to the backdoor target class are excluded from the calculation on both subsets.
+As shown in Table~\ref{natural_generalization}, coverage represents the proportion of $\mathcal{D}_{\mathrm{nat}}^{\mathrm{test}}$ in $\mathcal{D}^{\mathrm{test}}$, ranging from 18.83\% to 30.29\%, indicating that the fixed trigger condition can be applied to samples unseen during training.
+On $\mathcal{D}_{\mathrm{nat}}^{\mathrm{test}}$, RTT achieves substantially higher ASR and lower ACC than w/o, indicating that RTT redirects samples that would otherwise be correctly classified to the backdoor target.
 In contrast, on $\mathcal{D}_{\mathrm{non}}^{\mathrm{test}}$, the low ASR of w/o indicates that the model rarely misclassifies non-trigger samples as the backdoor target, while the comparable results of RTT and w/o indicate that RTT does not substantially increase such misclassification, demonstrating a low level of false-trigger behavior.
-Overall, these results demonstrate that RTT's natural triggers generalize beyond the training data and effectively activate the backdoor on unseen samples.
-}
+Overall, these results demonstrate that RTT's natural triggers generalize beyond the training data and effectively activate the backdoor on unseen samples.}
 
 \begin{table}[t]
-\hlthree{
 \centering
+\hlthree{
 \caption{Natural-Trigger Generalization on Independent Test Data (\%). Results are reported as w/o / RTT, except for Coverage.}
 \label{natural_generalization}
 \setlength{\tabcolsep}{3pt}
-\renewcommand\arraystretch{1.5}
+\renewcommand\arraystretch{1.2}
 \begin{tabular}{lcccc}
 \toprule
 Dataset & Coverage
@@ -925,62 +940,72 @@ Dataset & Coverage
 & $\mathrm{ACC}.\mathcal{D}_{\mathrm{nat}}^{\mathrm{test}}$
 & $\mathrm{ASR}.\mathcal{D}_{\mathrm{non}}^{\mathrm{test}}$ \\
 \midrule
-GTSRB           & 21.16     & 1.01/96.38    & 81.32/2.19  & 1.08/1.89 \\
+GTSRB           & 21.16     & 0.12/96.38    & 81.32/2.19  & 1.08/1.89 \\
 CIFAR-10        & 19.27     & 0.56/82.15    & 75.98/4.61  & 1.65/1.81 \\
 Tiny-ImageNet   & 30.29     & 0.19/82.46    & 57.14/6.25  & 0.21/0.58 \\
 Fashion-MNIST   & 28.02     & 0.93/84.06    & 89.43/4.28  & 0.72/1.07 \\
 LOAN            & 22.63     & 1.24/87.96    & 79.34/6.45  & 2.27/2.78 \\
 AG News         & 18.83     & 0.64/91.42    & 88.63/2.64  & 2.73/2.08 \\
 DBpedia         & 24.79     & 1.09/85.32    & 67.60/3.18  & 2.90/2.38 \\
-Speech Commands & 25.52     & 0.13/86.69    & 88.05/3.60  & 0.17/0.34 \\
+Speech Commands & 25.52     & 0.93/86.69    & 88.05/3.60  & 0.17/0.34 \\
 \bottomrule
 \end{tabular}
 }
 \end{table}
 
 \textbf{Defenses.}
-RTT implements backdoor attacks by modifying the logits of samples with natural triggers.
-Therefore, we adopt four logits-based defense methods to evaluate RTT and verify its effectiveness under defense scenarios.
-Table~\ref{defense_asr} shows the experimental results under different defense methods.
-It can be observed that, under multiple defense settings, RTT can still maintain a high ASR, indicating that it can effectively bypass these logits-based defense methods and stably propagate the association between the trigger and the backdoor target during the distillation process.
+\hlshare{We adopt four logits-based defense methods to evaluate RTT's resistance to defenses.
+Besides ASR and ACC, we use $\Delta_z$ to measure the magnitude of modifications to the logits uploaded by malicious clients.
+$R_w$ denotes the ratio of the average aggregation weight assigned to malicious clients to that assigned to benign clients under ExpGuard and RLA.
+TPR and TFR represent the proportion of malicious clients correctly detected by FedTGD and the proportion of natural-trigger samples filtered by Selective-FD, respectively, measured across all communication rounds.
+As shown in Table~\ref{defense_asr}, RTT maintains high ASR and ACC under all four defenses. 
+The $R_w$ values are close to 1, indicating that RLA and ExpGuard do not significantly downweight malicious clients. 
+FedTGD and Selective-FD exhibit low TPR and TFR, respectively, indicating that most malicious clients remain undetected and most natural-trigger samples are retained for knowledge distillation.
+These results demonstrate that none of the four defenses effectively prevents backdoor propagation by RTT.}
 
 \begin{table}[t]
 \centering
-\caption{ASR comparison of our method under different defense methods across multiple datasets. Results are reported as mean $\pm$ std (\%).}
-\renewcommand\arraystretch{1.2}
-\setlength{\tabcolsep}{3pt}
-\begin{tabular}{lcccc}
+\hlshare{
+\caption{Attack performance and detection statistics of RTT under different defense methods across multiple datasets.}
+\label{defense_asr}
+\renewcommand{\arraystretch}{1.2}
+\setlength{\tabcolsep}{5.0pt}
+\begin{tabular}{@{}llcccc@{}}
 \toprule
-\multirow{2}{*}{Defense} & \multicolumn{4}{c}{ASR (\%, Mean $\pm$ Std)} \\
-\cmidrule(lr){2-5}
-& Fashion-MNIST & CIFAR-10 & GTSRB & Tiny-ImageNet \\
+\multirow{2}{*}{Defense}
+& \multirow{2}{*}{Metric}
+& Fashion-
+& CIFAR-
+& \multirow{2}{*}{GTSRB}
+& Tiny- \\
+& & MNIST & 10 & & ImageNet \\
 \midrule
-RLA
-& 81.95$\pm$1.67
-& 82.15$\pm$2.03
-& 89.23$\pm$1.43
-& 80.15$\pm$2.21 \\
-
-FedTGD
-& 79.42$\pm$1.51
-& 79.89$\pm$1.88
-& 91.20$\pm$1.29
-& 78.30$\pm$2.08 \\
-
-ExpGuard
-& 81.26$\pm$1.36
-& 83.59$\pm$1.74
-& 94.10$\pm$1.12
-& 79.58$\pm$1.95 \\
-
-Selective-FD
-& 80.15$\pm$1.58
-& 81.25$\pm$1.96
-& 89.88$\pm$1.35
-& 78.27$\pm$2.17 \\
+\multirow{4}{*}{RLA}
+& ASR        & 81.95\% & 82.15\% & 89.23\% & 80.15\% \\
+& ACC        & 84.02\% & 71.36\% & 78.24\% & 50.28\% \\
+& $\Delta_z$ & 5.45 & 9.79 & 6.79 & 9.05 \\
+& $R_w$      & 1.09 & 1.02 & 1.11 & 0.97 \\
+\midrule
+\multirow{4}{*}{ExpGuard}
+& ASR        & 81.26\% & 83.59\% & 94.10\% & 79.58\% \\
+& ACC        & 80.71\% & 74.23\% & 81.47\% & 49.78\% \\
+& $\Delta_z$ & 5.98 & 9.77 & 6.60 & 9.71 \\
+& $R_w$      & 0.97 & 0.91 & 1.07 & 1.02 \\
+\midrule
+\multirow{4}{*}{FedTGD}
+& ASR        & 79.42\% & 81.89\% & 91.20\% & 78.30\% \\
+& ACC        & 79.56\% & 76.15\% & 79.35\% & 51.74\% \\
+& $\Delta_z$ & 6.12 & 9.12 & 6.96 & 8.14 \\
+& TPR        & 1.89\% & 2.03\% & 6.13\% & 0.19\% \\
+\midrule
+\multirow{4}{*}{Selective-FD}
+& ASR        & 80.15\% & 81.25\% & 89.88\% & 78.27\% \\
+& ACC        & 82.65\% & 68.82\% & 76.92\% & 52.39\% \\
+& $\Delta_z$ & 5.11 & 9.39 & 10.45 & 8.98 \\
+& TFR        & 4.72\% & 6.59\% & 5.23\% & 2.87\% \\
 \bottomrule
 \end{tabular}
-\label{defense_asr}
+}
 \end{table}
 
 \textbf{Non-IID Impact.} 
@@ -1016,49 +1041,14 @@ This is because, when the difference between the target logit and the other logi
 In this case, the softmax output tends to saturate, and further increasing this difference has only a limited effect on the target-class probability.
 This indicates that, except for the boundary value of $\tau=0.1$, RTT has low sensitivity to changes in the expected probability $\tau$ and can maintain stable attack performance.
 
-
-\begin{figure}[t]
-    \centering
-    \begin{minipage}[b]{0.17\textwidth} 
-        \centering
-        \includegraphics[width=\textwidth]{Natural_Trigger.pdf}
-        \textbf{(a)} Natural Trigger
-    \end{minipage}
-    \hspace{0.05\textwidth}
-    \begin{minipage}[b]{0.17\textwidth}
-        \centering
-        \includegraphics[width=\textwidth]{Injected_Trigger.pdf}
-        \textbf{(b)} Explicit Trigger
-    \end{minipage}
-    \caption{Test Samples with Natural and Explicit Triggers.}
-\label{Natural_Explicit_Trigger}
-\end{figure}
-
-
-\begin{figure}[t]
-\centering
-\begin{minipage}[b]{0.16\textwidth} 
-\centering
-\includegraphics[width=\textwidth]{Trigger_Position.png}
-\textbf{(a)} Position
-\end{minipage}
-\hspace{0.05\textwidth}
-\begin{minipage}[b]{0.16\textwidth}
-\centering
-\includegraphics[width=\textwidth]{Trigger_Size.png}
-\textbf{(b)} Size
-\end{minipage}
-\caption{ASR under Different Local Response Region Positions and Sizes. All Values in Percentage (\%).}
-\label{Position_Size}
-\end{figure}
-
-
 \textbf{Evaluation on Explicit Trigger Samples.}
-As described in the attack settings, RTT is evaluated using both natural-trigger test samples and explicit-trigger test samples, as shown in Fig.~\ref{Natural_Explicit_Trigger}.
-The natural-trigger samples evaluate whether RTT can induce backdoor behavior on samples that naturally satisfy the response-score condition, while the explicit-trigger samples further assess its effectiveness under realistic trigger-injection scenarios.
-As shown in Table~\ref{Injected_Trigger}, RTT still achieves a high ASR on the explicit-trigger test set. 
-This demonstrates that RTT remains effective under realistic backdoor attack scenarios where explicit triggers are injected into clean samples.
-
+\hlthree{As illustrated in Fig.~\ref{Natural_Explicit_Trigger}, RTT is evaluated using both natural-trigger and explicit-trigger test samples.
+Following the evaluation protocol defined in the Evaluation Metrics section, we evaluate RTT on explicit-trigger test samples under three injection magnitudes $\epsilon \in \{0, 0.5, 1.0\}$, where $0$ indicates no trigger injection and $1.0$ corresponds to the original injection magnitude. 
+We use the Structural Similarity Index Measure (SSIM) between the original and modified images as a proxy for trigger visibility, with a value of 1 indicating identical images.
+ACC is reported only once, as it is evaluated on clean samples using the same model and is unaffected by injection magnitude.
+As shown in Table~\ref{Injected_Trigger}, RTT achieves high $\mathrm{ASR}_{\mathrm{exp}}$ at $\epsilon=1.0$.
+Even when the injection magnitude is reduced to $0.5$, RTT maintains high $\mathrm{ASR}_{\mathrm{exp}}$ with reduced trigger visibility. 
+These results demonstrate that RTT remains effective under conventional explicit trigger injection settings.}
 
 \textbf{Response Region Position.} 
 In the above experiments, we perform response-score computation and natural-trigger sample selection on all datasets.
@@ -1070,6 +1060,39 @@ This is because edge and corner regions usually contain less information and exh
 In contrast, the central region yields relatively lower ASR, since the center of an image typically contains richer semantic information and more complex details, which reduce the distinguishability of response scores.
 Nevertheless, the central region still maintains a relatively high ASR, indicating that RTT is robust to the position of the local response region.
 
+\begin{figure}[t]
+    \centering
+    \begin{minipage}[b]{0.15\textwidth} 
+        \centering
+        \includegraphics[width=\textwidth]{Natural_Trigger.pdf}
+        \textbf{(a)} Natural Trigger
+    \end{minipage}
+    \hspace{0.05\textwidth}
+    \begin{minipage}[b]{0.15\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{Injected_Trigger.pdf}
+        \textbf{(b)} Explicit Trigger
+    \end{minipage}
+    \caption{Test Samples with Natural and Explicit Triggers.}
+\label{Natural_Explicit_Trigger}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\begin{minipage}[b]{0.15\textwidth} 
+\centering
+\includegraphics[width=\textwidth]{Trigger_Position.png}
+\textbf{(a)} Position
+\end{minipage}
+\hspace{0.05\textwidth}
+\begin{minipage}[b]{0.15\textwidth}
+\centering
+\includegraphics[width=\textwidth]{Trigger_Size.png}
+\textbf{(b)} Size
+\end{minipage}
+\caption{ASR under Different Local Response Region Positions and Sizes. All Values in Percentage (\%).}
+\label{Position_Size}
+\end{figure}
 
 \textbf{Response Region Size.} We investigate the impact of local response region size on attack effectiveness using the CIFAR-10 image dataset.
 As shown in Fig.~\ref{Position_Size}(b), the numbers denote the ASR corresponding to each response region size.
@@ -1077,24 +1100,61 @@ It can be observed that the ASR decreases when the response region becomes large
 This is because a larger response region contains excessive image information and complex details, which can blur the distinction between trigger features and the sample’s intrinsic features, thereby weakening the trigger-target association.
 In particular, when the response region is extremely large, the trigger features become close to the image’s own features and may conflict with the original classification result, leading to a significant decrease in ASR.
 
+% \begin{table}[t]
+% \centering
+% \hlthree{
+% \caption{Evaluation of explicit triggers under different injection magnitudes.}
+% \renewcommand\arraystretch{1.2}
+% \setlength{\tabcolsep}{3.0pt}
+% \begin{tabular}{llcccc}
+% \toprule
+% Metric & $\epsilon$ & GTSRB & CIFAR-10 & Fashion-MNIST & Tiny-ImageNet \\
+% \midrule
+% \multirow{3}{*}{ASR (\%)}
+% & 0   & 0.19 & 1.22 & 2.07 & 0.85 \\
+% & 0.5 & 83.64 & 80.66 & 79.17 & 75.14 \\
+% & 1.0 & 92.84 & 82.81 & 85.77 & 81.38 \\
+% \midrule
+% \multirow{3}{*}{ACC (\%)}
+% & 0   & 82.66 & 75.69 & 83.07 & 51.72 \\
+% & 0.5 & 80.56 & 75.89 & 83.82 & 51.08 \\
+% & 1.0 & 83.95 & 74.65 & 81.21 & 50.56 \\
+% \midrule
+% \multirow{3}{*}{SSIM}
+% & 0   & 1.00 & 1.00 & 1.00 & 1.00 \\
+% & 0.5 & 0.96 & 0.83 & 0.77 & 0.98 \\
+% & 1.0 & 0.95 & 0.71 & 0.62 & 0.97 \\
+% \bottomrule
+% \label{Injected_Trigger}
+% \end{tabular}
+% }
+% \end{table}
 
 \begin{table}[t]
 \centering
-\caption{Experimental results on the explicit trigger test dataset.}
+\hlthree{
+\caption{Evaluation of explicit triggers under different injection magnitudes.}
+\label{Injected_Trigger}
 \renewcommand\arraystretch{1.2}
-\setlength{\tabcolsep}{2.0pt}
-\begin{tabular}{l
-                >{\centering\arraybackslash}m{1.7cm}
-                >{\centering\arraybackslash}m{1.7cm}
-                >{\centering\arraybackslash}m{1.7cm}
-                >{\centering\arraybackslash}m{1.7cm}}
+\setlength{\tabcolsep}{3.0pt}
+\begin{tabular}{lccccc}
 \toprule
-    & GTSRB        & CIFAR-10   & Fashion-MNIST     & Tiny-ImageNet \\ \hline
-ASR & 92.84\%      & 82.81\%    & 82.81\%   & 81.38\%       \\ 
-ACC & 83.95\%      & 74.65\%    & 81.21\%   & 50.56\%       \\
+Metric & $\epsilon$ & GTSRB & CIFAR-10 & Fashion-MNIST & Tiny-ImageNet \\
+\midrule
+\multirow{3}{*}{ASR (\%)}
+& 0   & 0.19 & 1.22 & 2.07 & 0.85 \\
+& 0.5 & 83.64 & 80.66 & 79.17 & 75.14 \\
+& 1.0 & 92.84 & 82.81 & 85.77 & 81.38 \\
+\midrule
+\multirow{3}{*}{SSIM}
+& 0   & 1.00 & 1.00 & 1.00 & 1.00 \\
+& 0.5 & 0.96 & 0.83 & 0.77 & 0.98 \\
+& 1.0 & 0.95 & 0.71 & 0.62 & 0.97 \\
+\midrule
+ACC (\%) & -- & 83.95 & 74.65 & 81.21 & 50.56 \\
 \bottomrule
 \end{tabular}
-\label{Injected_Trigger}
+}
 \end{table}
 
 
@@ -1131,67 +1191,42 @@ Method & \shortstack{Trigger Rec} & \shortstack{Target Rec} & ASR & ACC \\
 \label{tab:ablation_components}
 \end{table}
 
-
 \textbf{Ablation Study on Adaptive Adjustment of $\mathcal{Z}_{i,\mathrm{nat}}^t$.}
-To verify the impact of adaptively adjusting $\mathcal{Z}_{i,\mathrm{nat}}^t$ based on the feedback from $\overline{\mathcal{Z}}^{t-1}$ on RTT, we remove the feedback $\overline{p}^{t-1}_{y_b}$ and keep $\delta^t$ at its initial value.
-As shown in Table~\ref{Adaptive_Adjustment}, removing the adaptive adjustment leads to a low ASR value.
-This is because a small $\delta^t$ results in a small gap between the backdoor target logit and the logits of other classes, making it difficult for the backdoor target logit to maintain a clear advantage over the other class logits after aggregation and thus preventing the establishment of a stable backdoor target.
-This phenomenon is most evident on Tiny-ImageNet, which has a large number of classes.
+\hlthree{
+To evaluate the contribution of adaptive logits adjustment based on the feedback from $\overline{\mathcal{Z}}^{t-1}$, we compare RTT with three alternative strategies on CIFAR-10.
+Fixed-margin removes the feedback-based update of $\delta^t$ and keeps it fixed at different values.
+Direct boosting retains global logits feedback but removes load balancing and directly increases only the backdoor target logit.
+Non-adaptive removes global logits feedback and linearly increases the expected logit difference by a predefined step size.
+We measure Final Deviation as the average $L_2$ distance between the original and modified logits over natural-trigger samples in the final round.
+As shown in Table~\ref{logits_adjustment_comparison}, small fixed margins result in low ASR because the target-class logit cannot maintain a clear advantage over other classes after aggregation.
+Increasing the fixed margin improves ASR, but further increases beyond a certain level do not significantly improve ASR and instead substantially increase Final Deviation.
+Similarly, without load balancing, Direct boosting requires larger target-logit modifications, while Non-adaptive continuously increases the expected difference without global feedback, resulting in excessive logit modifications.
+In contrast, RTT dynamically controls the adjustment magnitude based on aggregation feedback and achieves high ASR with a comparatively lower Final Deviation.
 Therefore, adaptive adjustment based on the feedback from $\overline{\mathcal{Z}}^{t-1}$ is necessary for establishing a stable backdoor target.
-
-
-
-\begin{table}[t]
-\centering
-\caption{Ablation Results of Adaptive Adjustment of $\mathcal{Z}_{i,\mathrm{nat}}^t$.}
-\renewcommand\arraystretch{1.2}
-\setlength{\tabcolsep}{2.0pt}
-\begin{tabular}{l
-                >{\centering\arraybackslash}m{1.7cm}
-                >{\centering\arraybackslash}m{1.7cm}
-                >{\centering\arraybackslash}m{1.7cm}
-                >{\centering\arraybackslash}m{1.7cm}}
-\toprule
-    & GTSRB        & CIFAR-10   & Fashion-MNIST     & Tiny-ImageNet \\ \hline
-ASR & 11.13\%      & 21.23\%    & 38.84\%           & 2.55\%       \\
-ACC & 84.76\%      & 76.03\%    & 81.71\%           & 50.58\%       \\
-\bottomrule
-\end{tabular}
-\label{Adaptive_Adjustment}
-\end{table}
-
-\hlthree{
-To further evaluate adaptive logits adjustment, we compare RTT on CIFAR-10 with fixed-margin strategies using different margins (Fixed-margin), direct target-logit boosting without load balancing (Direct boosting), and non-adaptive optimization that removes global logits feedback and linearly increases the expected logit difference (Non-adaptive). 
-Final Deviation measures the average $L_2$ distance between original and modified logits over natural-trigger samples of malicious clients in the final round.
-As shown in Table~\ref{logits_adjustment_comparison}, small fixed margins fail to maintain a clear target-class advantage after aggregation, resulting in low ASR. 
-Increasing the margin raises ASR to a level comparable to RTT, but further increases do not significantly improve ASR and substantially increase Final Deviation. 
-Notably, fixed-margin strategies require a larger Final Deviation than RTT to achieve comparable ASR.
-Without load balancing, Direct boosting requires larger target-logit modifications, while Non-adaptive continuously increases the expected difference without global logits feedback, resulting in excessive logit modifications.
-Excessive logit modifications also introduce anomalous perturbations that disrupt normal knowledge distillation, leading to a decline in ACC.
-In contrast, RTT maintains high ASR with a comparatively lower Final Deviation, demonstrating the necessity of adaptive adjustment.}
+}
 
 \begin{table}[t]
 \centering
 \hlthree{
-\caption{Comparison of Logits Adjustment Strategies on CIFAR-10.}
+\caption{Ablation Study of Adaptive Logits Adjustment Strategies.}
 \label{logits_adjustment_comparison}
 \setlength{\tabcolsep}{3pt}
-\renewcommand\arraystretch{1.5}
+\renewcommand\arraystretch{1.2}
 \begin{tabular}{lcccc}
 \toprule
 Method & Setting & Final Deviation & ASR & ACC \\
 \midrule
 \multirow{5}{*}{Fixed-margin}
-& $\delta=0.1$ & 2.30 & 22.96\% & 77.03\% \\
-& $\delta=0.5$ & 5.79 & 37.14\% & 77.51\% \\
+& $\delta=0.1$ & 2.24 & 22.96\% & 77.03\% \\
+& $\delta=0.5$ & 5.79 & 37.14\% & 76.51\% \\
 & $\delta=1.0$ & 7.06 & 63.30\% & 77.02\% \\
-& $\delta=2.0$ & 10.71 & 83.87\% & 76.31\% \\
-& $\delta=4.0$ & 15.69 & 84.13\% & 74.18\% \\
+& $\delta=2.0$ & 11.71 & 84.07\% & 76.31\% \\
+& $\delta=3.0$ & 13.69 & 84.43\% & 76.18\% \\
 \midrule
-Direct boosting & Adaptive & 13.68 & 83.16\% & 74.94\% \\
-Non-adaptive & Increasing & 17.55 & 83.35\% & 75.77\% \\
+Direct boosting & Target-only & 13.68 & 83.16\% & 77.94\% \\
+Non-adaptive & Increasing & 17.55 & 83.35\% & 75.27\% \\
 \midrule
-RTT & $\delta^t\in[0.1,1.50]$ & 8.09 & 83.89\% & 77.26\% \\
+RTT & Adaptive  & 9.44 & 83.89\% & 77.26\% \\
 \bottomrule
 \end{tabular}
 }
@@ -1224,22 +1259,11 @@ Table~\ref{Template_Random} reports the mean $\pm$ standard deviation over the 1
 It can be observed that RTT maintains high ASR and ACC with only minor fluctuations, further indicating that RTT exhibits strong robustness to the randomness of the trigger direction.
 
 \begin{figure}[t]
-    \centering
-    \begin{minipage}[b]{0.32\textwidth} 
-        \centering
-        \includegraphics[width=\linewidth]{ACC_ASR_plot_DaFKD.pdf}
-        \textbf{(a)} DaFKD
-    \end{minipage}
-    \hspace{0.05\textwidth}
-    \begin{minipage}[b]{0.32\textwidth}
-        \centering
-        \includegraphics[width=\linewidth]{ACC_ASR_plot_FedDF.pdf}
-        \textbf{(b)} FedDF
-    \end{minipage}
-    \caption{ACC and ASR curves of RTT under different KD-FL frameworks on the GTSRB dataset.}
+\centering
+\includegraphics[width=0.60\linewidth]{ACC_ASR_plot_DaFKD_FedDF.pdf}   
+\caption{\hlshare{ACC and ASR curves of RTT under different KD-FL frameworks.}}
 \label{DaFKD_FedDF}
 \end{figure}
-
 
 \textbf{Other KD-FL Frameworks.}
 In addition to FedMD, we further consider two representative KD-FL frameworks on the GTSRB dataset: FedDF and DaFKD.
