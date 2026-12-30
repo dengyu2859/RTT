@@ -654,7 +654,7 @@ It is used to evaluate the stability of RTT in establishing the association betw
 For logits aggregation, all clients compute logits on the public distillation dataset with a fixed sample order.
 The server aggregates the uploaded logits in a sample-aligned manner.
 
-We set the number of clients to 20 and partition all data under a Non-IID setting according to a Dirichlet distribution with parameter $\alpha = 0.5$, where a larger $\alpha$ indicates a lower degree of Non-IID~\cite{NON-IID}.
+We set the number of clients to 20 and use a Dirichlet distribution with parameter $\alpha = 0.5$ to simulate Non-IID data distributions, where a larger $\alpha$ indicates a lower degree of Non-IID~\cite{NON-IID}.
 We further vary the degree of Non-IID in the experiments.
 The parameter settings include 30 epochs of KD-FL training and 5 epochs of distillation, with each client performing 5 epochs of private training. 
 The learning rate for private training is set to $10^{-3}$, the distillation learning rate is $10^{-2}$, and the distillation temperature is 5. 
