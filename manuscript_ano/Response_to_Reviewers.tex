@@ -1,0 +1,295 @@
+% =============================================================
+% Response to Reviewers -- LaTeX Template
+% Compatible with Overleaf / pdfLaTeX
+% Replace all placeholders in [square brackets] before submission.
+% =============================================================
+\documentclass[11pt,a4paper]{article}
+
+% ---------- Packages ----------
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+
+% Times-style fonts
+\usepackage{newtxtext}
+\usepackage{newtxmath}
+
+% Page layout and formatting
+\usepackage{microtype}
+\usepackage[margin=2.45cm]{geometry}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage[most]{tcolorbox}
+\usepackage{fancyhdr}
+\usepackage{setspace}
+\usepackage{booktabs} % 提供三线表命令
+\usepackage{caption}  % 提供非浮动表格的标题命令
+% Hyperlinks (generally loaded near the end)
+\usepackage{hyperref}
+\usepackage{multirow}
+\usepackage{float}
+\usepackage{graphicx}
+
+% ---------- Colors ----------
+\definecolor{replyblue}{HTML}{16538A}
+\definecolor{headingnavy}{HTML}{17324F}
+\definecolor{mutedgray}{HTML}{5B6570}
+\definecolor{contributionpurple}{RGB}{128,0,128}
+
+\usepackage{xcolor}
+\definecolor{reviewer1}{RGB}{255,0,0}
+\definecolor{reviewer2}{RGB}{0,0,255}
+\definecolor{reviewer3}{RGB}{0,150,0}
+\definecolor{share}{RGB}{128,0,128}
+
+% Highlight contribution text in purple.
+% Usage: \contributionhl{...}
+\newcommand{\contributionhl}[1]{\textcolor{contributionpurple}{#1}}
+
+% ---------- Page settings ----------
+\setstretch{1.12}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt}
+% Start a paragraph with a manual 2em first-line indent.
+% Usage: \manualindent Paragraph text.
+\newcommand{\manualindent}{\par\noindent\hspace*{1.5em}\ignorespaces}
+\setlist[itemize]{leftmargin=2em,itemsep=1pt,topsep=2pt}
+\hypersetup{colorlinks=true,linkcolor=blue,urlcolor=blue,citecolor=blue,filecolor=blue}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{mutedgray}Response to Reviewers}
+\fancyhead[R]{\small\color{mutedgray}TCC-2026-08-0669.R1}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\setlength{\headheight}{14pt}
+
+% ---------- Reviewer/comment counters ----------
+\newcounter{reviewernum}
+\newcounter{commentnum}
+
+% Start a new reviewer section and reset its comment numbering.
+% Usage: \reviewersection{1}
+\newcommand{\reviewersection}[1]{%
+  % \clearpage
+  \setcounter{reviewernum}{#1}%
+  \setcounter{commentnum}{0}%
+  \vspace{0.7em}%
+  {\Large\bfseries\color{headingnavy}\hypertarget{reviewer:#1}{Responses to Reviewer \##1}\par}%
+  \vspace{0.25em}\hrule\vspace{0.85em}%
+}
+
+% Reviewer comment (paste the ORIGINAL comment verbatim).
+% Usage: \reviewcomment{...}
+\newcommand{\reviewcomment}[1]{%
+  \stepcounter{commentnum}%
+  \begin{tcolorbox}[
+      enhanced,breakable,colback=black!3,colframe=black!20,
+      boxrule=0.5pt,arc=1.2mm,left=9pt,right=9pt,top=8pt,bottom=8pt]
+    {\bfseries Comment R\arabic{reviewernum}.\arabic{commentnum}.}\quad
+    {\itshape #1}
+  \end{tcolorbox}%
+}
+
+% Author response (write your explanation here).
+% Usage: \authorresponse{...}
+\newcommand{\authorresponse}[1]{%
+  {\bfseries\color{replyblue}Response:}\par
+  #1\par\vspace{0.35em}%
+}
+
+% Revised text: location + exact words now in the manuscript.
+% Usage: \revisedtext{Section II-B, Page 4, Lines 120--135}{...}
+\newcommand{\revisedtext}[2]{%
+  {\bfseries\color{headingnavy}Location in the revised manuscript:} #1\par
+  \begin{tcolorbox}[
+      enhanced,breakable,colback=replyblue!3,colframe=replyblue!18,
+      before upper={\setlength{\parskip}{6pt}},
+      borderline west={2.5pt}{0pt}{replyblue},
+      boxrule=0.5pt,arc=1mm,left=11pt,right=9pt,top=8pt,bottom=8pt]
+    {\bfseries\color{headingnavy}Revised text:}\par
+    #2
+  \end{tcolorbox}
+  \vspace{0.35em}%
+}
+
+\begin{document}
+
+% ====================== COVER ======================
+\begin{center}
+  {\LARGE\bfseries\color{headingnavy}Response to Reviewers}\par
+  \vspace{0.7em}
+  {\large Reconnecting Trigger–Target: Awaken Backdoor Attacks in Knowledge-Distillation-Based Federated Learning}\par
+  \vspace{0.7em}
+  {\color{mutedgray}\textbf{Journal:} IEEE Transactions on Cloud Computing\quad\textbf{Manuscript ID:} TCC-2026-08-0669.R1}\par
+  \vspace{0.3em}
+  % Use the exact decision wording and date from the editorial decision letter.
+  {\color{mutedgray}\textbf{Decision:} Minor Revision \quad\textbf{Decision date:} Dec 29, 2026}\par
+\end{center}
+\vspace{0.5em}\hrule\vspace{1em}
+
+Dear Editor and Reviewers,
+
+We sincerely thank you for your careful evaluation of our manuscript and for your constructive comments.
+Your feedback has helped us further improve the manuscript.
+We have carefully considered all your comments and revised the manuscript accordingly.
+Our point-by-point responses are provided below.
+For ease of reference, each reviewer comment is reproduced in a gray box, followed by our response.
+The corresponding revised manuscript text is shown in a blue-accented box where appropriate.
+
+We provide both a clean version and a marked version of the revised manuscript.
+\textbf{In accordance with the instructions in the minor revision decision letter, we have included the authors' affiliations and brief biographies in the revised manuscript.}
+As Reviewers \hyperlink{reviewer:1}{\#1} and \hyperlink{reviewer:3}{\#3} raised no further concerns, no additional revisions were necessary in response to their comments.
+In the marked version, revisions made in response to \hyperlink{reviewer:2}{Reviewer \#2}'s comments are highlighted in \textcolor{reviewer2}{\textbf{blue}}.
+
+We believe these revisions have improved the clarity and technical quality of the manuscript.
+We appreciate the opportunity to submit this revised version for further consideration.
+
+We wish you all the best in the year ahead!
+
+\vspace{3em}
+Sincerely,\\
+The Authors
+
+\clearpage
+
+% ===================== EDITOR ======================
+{\Large\bfseries\color{headingnavy}Response to the Editor}\par
+\vspace{0.25em}\hrule\vspace{0.8em}
+
+\begin{tcolorbox}[
+    enhanced,breakable,colback=black!3,colframe=black!20,
+    boxrule=0.5pt,arc=1.2mm,left=9pt,right=9pt,top=8pt,bottom=8pt]
+  {\bfseries Editor's comment:}\quad
+  {\itshape The authors successfully addressed most of the concerns raised in the first round of reviews. There are still some issues remaining to be addressed. The authors should address those remaining issues raised by the reviewers and submit their revised manuscript.}
+\end{tcolorbox}
+
+
+\textbf{\color{replyblue}Response:} 
+
+\manualindent We sincerely thank you for your careful consideration of our manuscript and for the opportunity to further revise it.
+We appreciate your positive assessment of our previous revisions.
+We have carefully addressed the remaining concerns raised by the reviewers and revised the manuscript accordingly.
+\textbf{In accordance with the instructions in the minor revision decision letter, we have included the authors' affiliations and brief biographies in the revised manuscript. We have also included the authors' email addresses and funding information.}
+Detailed point-by-point responses are provided below, describing the revisions made and indicating their locations in the revised manuscript.
+
+We wish you all the best in the year ahead!
+
+\clearpage
+
+% ==================== REVIEWER 2 ====================
+\reviewersection{2}
+
+\reviewcomment{Eq. 4 targets benign clients, but Table IV averages over all clients. Please report benign-only results.}
+
+\authorresponse{\manualindent We sincerely thank you for your careful review of our manuscript and for your valuable feedback.
+Your comment helped us ensure that our description of the evaluation procedure is consistent with the problem formulation in Eq.~(4).
+It also helped us present our experiments more clearly and rigorously, improving the overall quality of the manuscript.
+
+\manualindent After carefully checking our original analysis, we confirmed that we computed the mean ACC and ASR in Table~IV over benign clients only, excluding malicious clients.
+The phrase “all clients” in the original caption of Table~IV was a wording error.
+We sincerely apologize for the confusion caused by this imprecise wording.
+To remove any ambiguity, we have corrected the caption of Table~IV and clarified under “Evaluation Metrics” that the ACC and ASR averages for the main comparisons include only benign clients.
+The original manuscript already presented ACC and ASR for each client under “Client-Level Attack Performance,” distinguishing between benign and malicious clients.
+
+\manualindent A careful review of the entire manuscript revealed one other instance of the same error in the description of Fig.~7(a), where we inadvertently wrote “all client models” instead of “benign client models.”
+We have corrected this passage as well.
+These revisions are limited to the wording, and all reported experimental values remain unchanged.}
+
+\revisedtext{Section~V-A, “Evaluation Metrics” (p.~8)}
+{For the main comparisons, we compute the mean ACC and ASR over benign clients only, excluding malicious clients.
+We also illustrate both metrics for each client under Client-Level Attack Performance.}
+
+\revisedtext{Caption of Table~IV (p.~10)}
+{Comparison of RTT with baselines. Each cell reports ASR/ACC (\%), averaged over benign clients only and across five independent runs with different random seeds. The best ASR values are highlighted in bold.}
+
+\revisedtext{Section~V-B, “Response Region Position” (p.~12)}
+{The numbers in the figure denote the average ASR over benign client models for each region.}
+
+\reviewcomment{Please state how $\mathcal{D}_d$ is constructed (source, size, overlap), what $\phi(\cdot)$ is for each modality, the number of runs behind Table~IV, and whether Eq.~14 uses the KD temperature.}
+
+\authorresponse{\manualindent We sincerely thank you for your careful review and for these valuable suggestions.
+Your feedback has helped us make the experimental setup and methodological details more transparent and reproducible, eliminating potential ambiguities across modalities and evaluation settings.
+These clarifications have strengthened the technical completeness and readability of our manuscript.
+
+\manualindent In response to your comment, we have clarified all four implementation details in the revised manuscript as follows:
+\begin{itemize}
+    \item \textbf{Construction of $\mathcal{D}_d$ (source, size, overlap):} We have added a description of how we construct $\mathcal{D}_d$ under “KD-FL Settings” in Section~V-A (p.~7).
+    In the main experiments, we sample 10\% of the training examples from each class to construct the server's public distillation set $\mathcal{D}_d$.
+    We partition the remaining 90\% among the 20 clients for local training using a Dirichlet distribution ($\alpha = 0.5$).
+    $\mathcal{D}_d$ shares no samples with the clients' private training sets or the test set.
+    \item \textbf{Definition of $\phi(\cdot)$ for each modality:} We apologize for any confusion caused by our incomplete description of $\phi(\cdot)$ in the original manuscript.
+    Our wording may have suggested that $\phi(\cdot)$ involves an additional feature extraction model or a complex mapping.
+    In fact, $\phi(\cdot)$ simply extracts a predefined local region from each sample's preprocessed input tensor and flattens it into a one-dimensional vector, without introducing any learnable parameters.
+    We have clarified this operation in Section~IV-A, “Trigger Reconstruction” (p.~4), and described its implementation for each modality under “Attack Settings” in Section~V-A (p.~8).
+    Specifically, for images, $\phi(\cdot)$ crops a $16 \times 16$ patch from the bottom-right corner of the input image and flattens it into a one-dimensional vector.
+    For tabular data, it extracts the values in the last three feature columns.
+    For text data, it extracts the first 10 elements of the token sequence.
+    For speech commands, it crops a $5 \times 5$ region from the bottom-right corner of the spectrogram and flattens it into a one-dimensional vector.
+    \item \textbf{Number of runs behind Table~IV:} In the revised caption of Table~IV (p.~10), we clarify that we conducted five independent runs, each with a different random seed.
+    \item \textbf{KD temperature in Eq.~(14):} We have clarified this point immediately after Eq.~(14) in Section~IV-B, “Backdoor Target Reconstruction” (p.~6).
+    Equation~(14) uses the standard softmax without temperature scaling because it only computes the average predicted probability of the backdoor target class.
+\end{itemize}}
+
+\revisedtext{Section~IV-A, “Trigger Reconstruction” (p.~4)}
+{For each sample $\mathbf{x}_j$, we extract a representation vector from its preprocessed input tensor using $\phi(\cdot)$, which crops the predefined local response region and flattens it into a one-dimensional vector.}
+
+\newpage
+\revisedtext{Section~IV-B, “Backdoor Target Reconstruction” (p.~6)}
+{Note that Eq.~(14) uses the standard softmax without temperature scaling to compute the average predicted probability of the backdoor target class. The distillation temperature is applied only when computing the knowledge distillation loss.}
+
+\revisedtext{Section~V-A, “KD-FL Settings” (p.~7)}
+{The server's public distillation set $\mathcal{D}_d$ is constructed by sampling 10\% of the training examples from each class. We distribute the remaining 90\% among all clients in a Non-IID manner. $\mathcal{D}_d$ shares no samples with the clients' private training sets or the test set.}
+
+\revisedtext{Section~V-A, “Attack Settings” (p.~8)}
+{The representation extraction function $\phi(\cdot)$ operates as follows for each modality.
+For image data, $\phi(\cdot)$ crops a $16 \times 16$ patch from the bottom-right corner of the input image and flattens it into a one-dimensional vector.
+For tabular data, $\phi(\cdot)$ extracts the values in the last three feature columns.
+For text data, $\phi(\cdot)$ extracts the first 10 elements of the token sequence.
+For speech commands, $\phi(\cdot)$ crops a $5 \times 5$ region from the bottom-right corner of the spectrogram and flattens it into a one-dimensional vector.}
+
+\revisedtext{Caption of Table~IV (p.~10)}
+{Comparison of RTT with baselines. Each cell reports ASR/ACC (\%), averaged over benign clients only and across five independent runs with different random seeds. The best ASR values are highlighted in bold.}
+
+\reviewcomment{The natural trigger is already present in a sizable share of ordinary inputs, so the attacker does not control when the backdoor activates. The effect is closer to targeted misclassification of a subpopulation. Please discuss this, and state whether natural-trigger or explicit-trigger activation is the primary objective.}
+
+\authorresponse{\manualindent We sincerely thank you for your insightful comment and for highlighting this important distinction.
+Your feedback helped us describe the scope and limitations of natural-trigger activation more objectively and clarify the respective roles of the natural-trigger and explicit-trigger evaluations.
+These additions have broadened and deepened our analysis, improving the overall quality of the manuscript.
+
+\manualindent We agree that the attacker cannot fully control when the backdoor activates because a substantial proportion of ordinary inputs already satisfy the natural-trigger condition.
+As a result, the backdoor may activate unintentionally.
+This behavior can resemble targeted misclassification of a subpopulation.
+
+\manualindent In response to your comment, we have added Section~V-C, “Discussion and Limitations” (pp.~13--14), to address these issues.
+We first clarify that our primary objective is to study backdoor activation under natural-trigger conditions and that the explicit-trigger evaluation is supplementary.
+We then discuss the limited control over activation timing, the resemblance to targeted misclassification of a subpopulation, and the trade-off between leaving test inputs unmodified and controlling when the backdoor activates.
+The explicit-trigger results reported in the original manuscript show that the attacker retains some control over when the backdoor activates in RTT.
+Together, these findings highlight a potential backdoor risk associated with logits-based knowledge transfer in KD-FL.}
+
+\revisedtext{Section~V-C, “Discussion and Limitations” (pp.~13--14)}
+{Our primary objective is to study backdoor activation under natural-trigger conditions. We also evaluate explicit-trigger activation in a supplementary experiment.
+Because a substantial proportion of ordinary inputs naturally satisfy the trigger condition, the attacker cannot fully control when the backdoor activates, and unintended activation may occur.
+The resulting behavior resembles targeted misclassification of a subpopulation.
+This reflects a trade-off between leaving test inputs unmodified and controlling when the backdoor activates.
+The supplementary results show that explicit triggers provide some degree of control over activation in RTT.
+Together, these findings highlight a potential backdoor risk associated with logits-based knowledge transfer in KD-FL.}
+
+\clearpage
+
+% ==================== REVIEWER 1 ====================
+\reviewersection{1}
+
+\reviewcomment{This paper has been improved based on all the comments. Current form is acceptable.}
+
+\authorresponse{\manualindent We sincerely thank you for your positive assessment and recognition of our work.}
+
+
+
+% ==================== REVIEWER 3 ====================
+\reviewersection{3}
+
+% ILLUSTRATIVE EXAMPLE ONLY -- replace with the actual review text.
+\reviewcomment{The authors have addressed my previous comments and I would recommend to accept the current version.}
+
+\authorresponse{\manualindent We sincerely thank you for your positive assessment and recognition of our work.}
+
+\end{document}
